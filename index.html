@@ -2,8 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>حياتي — لوحة التحكم</title>
+<!-- PWA -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="حياتي">
+<meta name="theme-color" content="#c8852a">
+<link rel="apple-touch-icon" href="#" id="pwa-icon-link">
+<link rel="manifest" href="#" id="pwa-manifest-link">
 <link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 /* ===== DESIGN SYSTEM ===== */
@@ -479,14 +487,88 @@ input[type="range"]::-webkit-slider-thumb {
 .bg-plum  { background: var(--plum-bg);  border-color: var(--plum-bdr) !important; }
 .bg-teal  { background: var(--teal-bg);  border-color: var(--teal-bdr) !important; }
 
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 300;
+  background: rgba(253,247,238,0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 16px rgba(160,100,40,0.10);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.bnav-inner {
+  display: flex;
+  height: 60px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x mandatory;
+}
+.bnav-inner::-webkit-scrollbar { display: none; }
+.bnav-btn {
+  flex: 1;
+  min-width: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 6px 4px;
+  color: var(--ink3);
+  transition: all 0.15s;
+  scroll-snap-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.bnav-btn:active { transform: scale(0.92); }
+.bnav-icon { font-size: 19px; line-height: 1; }
+.bnav-lbl { font-size: 9px; font-family: var(--font); font-weight: 600; white-space: nowrap; }
+.bnav-btn.active { color: var(--gold); }
+.bnav-btn.active .bnav-icon { 
+  background: var(--gold-bg); 
+  border-radius: 10px; 
+  padding: 4px 8px;
+}
+
 /* ===== MOBILE ===== */
-@media(max-width:600px) {
-  nav { padding: 0 1rem; }
+@media(max-width:640px) {
+  nav { padding: 0 1rem; height: 52px; }
   .nav-tabs { display: none; }
-  .page { padding: 1rem; }
+  .bottom-nav { display: block; }
+  .page { 
+    padding: 0.9rem 0.85rem; 
+    padding-bottom: calc(70px + env(safe-area-inset-bottom, 10px));
+    max-width: 100%;
+  }
   .grid-2 { grid-template-columns: 1fr; }
   .grid-4 { grid-template-columns: repeat(2,1fr); }
   .prayer-grid { grid-template-columns: repeat(3,1fr); }
+  .summary-strip { grid-template-columns: repeat(3,1fr); }
+  .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  
+  /* Bigger touch targets */
+  .check-row { padding: 11px 0; min-height: 48px; }
+  .check-box { width: 26px; height: 26px; }
+  .btn { min-height: 42px; }
+  .btn-sm { min-height: 36px; }
+  input[type="text"], input[type="number"], textarea, select {
+    font-size: 16px; /* prevents zoom on iOS */
+  }
+  
+  /* Card adjustments */
+  .card { padding: 1rem; }
+  .pg-title { font-size: 1.3rem; }
+  
+  /* Nav right compact */
+  .nav-logo { font-size: 1.15rem; }
+  .streak-pill, .xp-pill { font-size: 11px; padding: 3px 8px; }
 }
 </style>
 </head>
@@ -512,6 +594,39 @@ input[type="range"]::-webkit-slider-thumb {
 </nav>
 
 <div class="toast" id="toast"></div>
+
+<!-- BOTTOM NAV (mobile only) -->
+<nav class="bottom-nav" id="bottom-nav">
+  <div class="bnav-inner">
+    <button class="bnav-btn active" onclick="goTo('home')" data-bnav="home">
+      <span class="bnav-icon">🏠</span><span class="bnav-lbl">الرئيسية</span>
+    </button>
+    <button class="bnav-btn" onclick="goTo('deen')" data-bnav="deen">
+      <span class="bnav-icon">☪️</span><span class="bnav-lbl">الدين</span>
+    </button>
+    <button class="bnav-btn" onclick="goTo('study')" data-bnav="study">
+      <span class="bnav-icon">📚</span><span class="bnav-lbl">الدراسة</span>
+    </button>
+    <button class="bnav-btn" onclick="goTo('gym')" data-bnav="gym">
+      <span class="bnav-icon">💪</span><span class="bnav-lbl">الجيم</span>
+    </button>
+    <button class="bnav-btn" onclick="goTo('food')" data-bnav="food">
+      <span class="bnav-icon">🥗</span><span class="bnav-lbl">الأكل</span>
+    </button>
+    <button class="bnav-btn" onclick="goTo('entertain')" data-bnav="entertain">
+      <span class="bnav-icon">🎬</span><span class="bnav-lbl">الترفيه</span>
+    </button>
+    <button class="bnav-btn" onclick="goTo('english')" data-bnav="english">
+      <span class="bnav-icon">🌍</span><span class="bnav-lbl">الإنجليزي</span>
+    </button>
+    <button class="bnav-btn" onclick="goTo('work')" data-bnav="work">
+      <span class="bnav-icon">💼</span><span class="bnav-lbl">شغلي</span>
+    </button>
+    <button class="bnav-btn" onclick="goTo('channels')" data-bnav="channels">
+      <span class="bnav-icon">📺</span><span class="bnav-lbl">قنواتي</span>
+    </button>
+  </div>
+</nav>
 
 <!-- ============================= HOME ============================= -->
 <div class="page active" id="page-home">
@@ -988,9 +1103,12 @@ function loadAllChecks(keys) {
 function goTo(id) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(t => t.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   const map = {home:0,deen:1,study:2,gym:3,food:4,entertain:5,english:6,work:7,channels:8};
   document.querySelectorAll('.nav-tab')[map[id]]?.classList.add('active');
+  document.querySelector('[data-bnav="'+id+'"]')?.classList.add('active');
+  window.scrollTo(0,0);
   if (id === 'home') renderHome();
   if (id === 'deen') renderDeen();
   if (id === 'study') renderStudy();
@@ -2258,5 +2376,79 @@ init();
   <div id="channel-panel"></div>
 </div>
 
+<script>
+/* ============================================================
+   PWA SETUP — Inline Manifest + Service Worker
+   ============================================================ */
+(function() {
+  // Generate the app icon as an SVG (warm gold Arabic ح letter)
+  const iconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="110" fill="#f5ede0"/>
+    <rect width="512" height="512" rx="110" fill="url(#g)"/>
+    <defs>
+      <radialGradient id="g" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#fdf7ee"/>
+        <stop offset="100%" stop-color="#ede3d2"/>
+      </radialGradient>
+    </defs>
+    <!-- decorative arc top -->
+    <path d="M 130 130 Q 256 80 382 130" stroke="#c8852a" stroke-width="6" fill="none" opacity="0.4"/>
+    <!-- Arabic letter ح stylized -->
+    <text x="256" y="310" text-anchor="middle" font-family="'Scheherazade New',serif" font-size="240" font-weight="700" fill="#c8852a">ح</text>
+    <!-- bottom subtitle dots -->
+    <circle cx="200" cy="390" r="7" fill="#c8852a" opacity="0.5"/>
+    <circle cx="256" cy="400" r="7" fill="#c8852a" opacity="0.7"/>
+    <circle cx="312" cy="390" r="7" fill="#c8852a" opacity="0.5"/>
+  </svg>`;
+
+  const iconBlob = new Blob([iconSVG], {type: 'image/svg+xml'});
+  const iconURL = URL.createObjectURL(iconBlob);
+
+  // Set apple-touch-icon
+  document.getElementById('pwa-icon-link').href = iconURL;
+
+  // Build inline manifest
+  const manifest = {
+    name: 'حياتي — لوحة التحكم',
+    short_name: 'حياتي',
+    description: 'تتبع يومك — الدين، الدراسة، الجيم، الشغل وأكثر',
+    start_url: './',
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#f5ede0',
+    theme_color: '#c8852a',
+    lang: 'ar',
+    dir: 'rtl',
+    icons: [
+      { src: iconURL, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+      { src: iconURL, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+  const manifestURL = URL.createObjectURL(manifestBlob);
+  document.getElementById('pwa-manifest-link').href = manifestURL;
+
+  // Register inline Service Worker for offline support
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+const CACHE = 'hayati-v1';
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('./'))));
+});
+    `;
+    const swBlob = new Blob([swCode], {type: 'application/javascript'});
+    const swURL = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swURL).catch(() => {});
+  }
+})();
+</script>
 </body>
 </html>
