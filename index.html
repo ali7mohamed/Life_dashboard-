@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حياتي — لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== DESIGN SYSTEM ===== */
+:root {
+  --bg:       #f5ede0;
+  --bg2:      #ede3d2;
+  --surface:  #fdf7ee;
+  --surface2: #f7eede;
+  --border:   rgba(160,110,60,0.13);
+  --border2:  rgba(160,110,60,0.24);
+  --ink:      #2e1f0e;
+  --ink2:     #7a5c3a;
+  --ink3:     #b09070;
+
+  --gold:     #c8852a;
+  --gold-bg:  rgba(200,133,42,0.13);
+  --gold-bdr: rgba(200,133,42,0.32);
+
+  --sage:     #5a8a5e;
+  --sage-bg:  rgba(90,138,94,0.12);
+  --sage-bdr: rgba(90,138,94,0.30);
+
+  --clay:     #b84a2a;
+  --clay-bg:  rgba(184,74,42,0.11);
+  --clay-bdr: rgba(184,74,42,0.28);
+
+  --navy:     #3a5c8a;
+  --navy-bg:  rgba(58,92,138,0.11);
+  --navy-bdr: rgba(58,92,138,0.28);
+
+  --plum:     #7a4a8a;
+  --plum-bg:  rgba(122,74,138,0.11);
+  --plum-bdr: rgba(122,74,138,0.28);
+
+  --teal:     #3a7a72;
+  --teal-bg:  rgba(58,122,114,0.11);
+  --teal-bdr: rgba(58,122,114,0.28);
+
+  --orange:   #c8682a;
+  --orange-bg: rgba(200,104,42,0.12);
+  --orange-bdr: rgba(200,104,42,0.28);
+
+  --rad:      10px;
+  --rad2:     16px;
+  --font:     'Tajawal', sans-serif;
+  --mono:     'IBM Plex Mono', monospace;
+  --display:  'Scheherazade New', serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Warm grain texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+/* Warm vignette */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(180,120,40,0.10) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page, nav { position: relative; z-index: 1; }
+
+/* ===== NAV ===== */
+nav {
+  background: rgba(253,247,238,0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 1px 12px rgba(180,120,40,0.08);
+}
+.nav-logo {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.nav-tabs { display: flex; gap: 2px; }
+.nav-tab {
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: var(--font);
+  cursor: pointer;
+  color: var(--ink2);
+  border: none;
+  background: none;
+  transition: all 0.15s;
+  font-weight: 500;
+}
+.nav-tab:hover { background: var(--bg2); color: var(--ink); }
+.nav-tab.active { background: var(--gold-bg); color: var(--gold); }
+.xp-pill {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--plum-bg);
+  color: var(--plum);
+  border: 1px solid var(--plum-bdr);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.streak-pill {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--gold-bg);
+  color: var(--gold);
+  border: 1px solid var(--gold-bdr);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* ===== PAGES ===== */
+.page { display: none; padding: 1.5rem; max-width: 860px; margin: 0 auto; }
+.page.active { display: block; animation: rise 0.25s ease; }
+@keyframes rise { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ===== SECTION TITLE ===== */
+.pg-title {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: 1.2rem;
+}
+.pg-sub { font-size: 13px; color: var(--ink3); margin-top: 3px; }
+
+/* ===== CARDS ===== */
+.card {
+  background: rgba(253,247,238,0.80);
+  border: 1px solid var(--border);
+  border-radius: var(--rad2);
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(160,100,40,0.07), 0 0 0 0.5px rgba(160,110,60,0.08);
+  backdrop-filter: blur(4px);
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title .dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+
+/* ===== GRID LAYOUTS ===== */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+/* ===== STAT CARDS ===== */
+.stat-mini {
+  background: rgba(253,247,238,0.75);
+  border: 1px solid var(--border);
+  border-radius: var(--rad);
+  padding: 0.9rem 1rem;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(160,100,40,0.07);
+}
+.stat-num {
+  font-family: var(--mono);
+  font-size: 1.8rem;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-lbl { font-size: 11px; color: var(--ink3); }
+
+/* ===== CHECK ROWS ===== */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity 0.15s;
+  user-select: none;
+}
+.check-row:last-child { border-bottom: none; }
+.check-row:hover { opacity: 0.8; }
+.check-box {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  transition: all 0.2s;
+  background: var(--bg);
+}
+.check-box.done { background: var(--sage); border-color: var(--sage); color: #fff; box-shadow: 0 1px 4px rgba(90,138,94,0.3); }
+.check-label { font-size: 14px; flex: 1; }
+.check-label.done-text { color: var(--ink3); text-decoration: line-through; }
+.check-sub { font-size: 11px; color: var(--ink3); }
+
+/* ===== INPUTS ===== */
+input[type="text"], input[type="number"], textarea, select {
+  background: rgba(245,235,215,0.70);
+  border: 1px solid var(--border);
+  border-radius: var(--rad);
+  padding: 9px 12px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+input[type="text"]:focus, input[type="number"]:focus,
+textarea:focus, select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200,133,42,0.12);
+  background: rgba(253,247,238,0.95);
+}
+textarea { resize: none; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border2);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  cursor: pointer;
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 9px 18px;
+  border-radius: var(--rad);
+  border: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--gold); color: #fff; }
+.btn-primary:hover { background: #b07a25; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--ink2);
+}
+.btn-ghost:hover { background: var(--bg2); }
+.btn-danger { background: var(--clay-bg); color: var(--clay); border: 1px solid var(--clay-bdr); }
+
+/* ===== PROGRESS BAR ===== */
+.prog-wrap { background: var(--bg2); border-radius: 4px; height: 6px; overflow: hidden; }
+.prog-fill { height: 6px; border-radius: 4px; transition: width 0.6s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+
+/* ===== TAG / BADGE ===== */
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--ink3);
+  background: var(--bg2);
+}
+.tag-done { background: var(--sage-bg); color: var(--sage); border-color: var(--sage-bdr); }
+.tag-warn { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-bdr); }
+.tag-miss { background: var(--clay-bg); color: var(--clay); border-color: var(--clay-bdr); }
+
+/* ===== DIVIDER ===== */
+.divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink); color: var(--bg);
+  font-size: 13px; font-weight: 500;
+  padding: 10px 20px; border-radius: 30px;
+  z-index: 9999; opacity: 0;
+  transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ===== SUMMARY WIDGET ===== */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 1.2rem;
+}
+.summary-card {
+  background: rgba(253,247,238,0.82);
+  border: 1px solid var(--border);
+  border-radius: var(--rad);
+  padding: 10px 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(160,100,40,0.07);
+}
+.summary-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 3px; height: 100%;
+  border-radius: 0 var(--rad) var(--rad) 0;
+}
+.summary-card.gold::before  { background: var(--gold); }
+.summary-card.sage::before  { background: var(--sage); }
+.summary-card.clay::before  { background: var(--clay); }
+.summary-card.navy::before  { background: var(--navy); }
+.summary-card.plum::before  { background: var(--plum); }
+.summary-card.teal::before  { background: var(--teal); }
+.sum-title { font-size: 11px; color: var(--ink3); margin-bottom: 4px; }
+.sum-val   { font-size: 18px; font-family: var(--mono); font-weight: 500; }
+.sum-sub   { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+/* ===== PRAYER TIMES GRID ===== */
+.prayer-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+.prayer-cell {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--rad);
+  padding: 8px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.prayer-cell:hover { border-color: var(--gold-bdr); }
+.prayer-cell.done-p { background: var(--sage-bg); border-color: var(--sage-bdr); }
+.prayer-cell.fard-done { background: var(--sage-bg); border-color: var(--sage-bdr); }
+.prayer-name { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.prayer-icons { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+.p-icon {
+  width: 18px; height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  font-size: 9px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  background: var(--surface);
+  transition: all 0.15s;
+}
+.p-icon.on { background: var(--gold); border-color: var(--gold); color: #fff; }
+.p-icon.sunnah-on { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+/* ===== WATER TRACKER ===== */
+.water-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.water-cup {
+  width: 36px; height: 44px;
+  border: 1.5px solid var(--border2);
+  border-radius: 4px 4px 6px 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: flex-end;
+  overflow: hidden;
+  background: var(--bg2);
+}
+.water-cup.filled { background: var(--navy-bg); border-color: var(--navy-bdr); }
+.water-cup .fill { width: 100%; background: var(--navy); border-radius: 0 0 4px 4px; transition: height 0.3s ease; }
+
+/* ===== EXERCISE ITEM ===== */
+.exercise-row {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--rad);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ex-name { flex: 1; font-size: 14px; font-weight: 500; }
+.ex-sets { font-family: var(--mono); font-size: 12px; color: var(--ink2); }
+
+/* ===== WATCHLIST ===== */
+.watch-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--rad);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.watch-name { flex: 1; font-size: 13px; }
+.watch-type { font-size: 11px; padding: 2px 7px; border-radius: 10px; }
+
+/* ===== SCROLLABLE ===== */
+.scroll-list { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+.scroll-list::-webkit-scrollbar { width: 4px; }
+.scroll-list::-webkit-scrollbar-track { background: var(--bg2); border-radius: 2px; }
+.scroll-list::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; opacity: 0.5; }
+
+/* Warm page background gradient */
+#page-home, #page-deen, #page-study, #page-gym,
+#page-food, #page-entertain, #page-english,
+#page-work, #page-channels {
+  background: linear-gradient(160deg, rgba(255,240,210,0.18) 0%, transparent 60%);
+}
+
+/* ===== COLLAPSIBLE ===== */
+.collap-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; cursor: pointer; user-select: none;
+}
+.collap-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.collap-title { font-size: 14px; font-weight: 700; flex: 1; }
+.collap-arrow { font-size: 12px; color: var(--ink3); transition: transform 0.2s; }
+.collap-arrow.open { transform: rotate(90deg); }
+.collap-body { display: none; padding-top: 10px; }
+.collap-body.open { display: block; }
+
+/* ===== SECTION COLORS ===== */
+.color-gold  { color: var(--gold); }
+.color-sage  { color: var(--sage); }
+.color-clay  { color: var(--clay); }
+.color-navy  { color: var(--navy); }
+.color-plum  { color: var(--plum); }
+.color-teal  { color: var(--teal); }
+.bg-gold  { background: var(--gold-bg);  border-color: var(--gold-bdr) !important; }
+.bg-sage  { background: var(--sage-bg);  border-color: var(--sage-bdr) !important; }
+.bg-clay  { background: var(--clay-bg);  border-color: var(--clay-bdr) !important; }
+.bg-navy  { background: var(--navy-bg);  border-color: var(--navy-bdr) !important; }
+.bg-plum  { background: var(--plum-bg);  border-color: var(--plum-bdr) !important; }
+.bg-teal  { background: var(--teal-bg);  border-color: var(--teal-bdr) !important; }
+
+/* ===== MOBILE ===== */
+@media(max-width:600px) {
+  nav { padding: 0 1rem; }
+  .nav-tabs { display: none; }
+  .page { padding: 1rem; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: repeat(2,1fr); }
+  .prayer-grid { grid-template-columns: repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">حياتي</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="goTo('home')">الرئيسية</button>
+    <button class="nav-tab" onclick="goTo('deen')">الدين</button>
+    <button class="nav-tab" onclick="goTo('study')">الدراسة</button>
+    <button class="nav-tab" onclick="goTo('gym')">الجيم</button>
+    <button class="nav-tab" onclick="goTo('food')">الأكل</button>
+    <button class="nav-tab" onclick="goTo('entertain')">الترفيه</button>
+    <button class="nav-tab" onclick="goTo('english')">الإنجليزي</button>
+    <button class="nav-tab" onclick="goTo('work')">💼 شغلي</button>
+    <button class="nav-tab" onclick="goTo('channels')">📺 قنواتي</button>
+  </div>
+  <div class="nav-right">
+    <div class="streak-pill">🔥 <span id="nav-streak">0</span></div>
+    <div class="xp-pill">⚡ <span id="nav-xp">0</span></div>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- ============================= HOME ============================= -->
+<div class="page active" id="page-home">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.2rem;flex-wrap:wrap;gap:8px;">
+    <div>
+      <div style="font-family:var(--display);font-size:1.6rem;color:var(--gold);">أهلاً 👋</div>
+      <div id="home-date" style="font-size:13px;color:var(--ink3);margin-top:2px;"></div>
+    </div>
+    <div style="text-align:left;">
+      <div style="font-family:var(--mono);font-size:1.4rem;font-weight:500;" id="home-score">0 / 0</div>
+      <div style="font-size:11px;color:var(--ink3);">نقاط اليوم</div>
+    </div>
+  </div>
+
+  <!-- XP PROGRESS -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:10px 14px;margin-bottom:1.2rem;display:flex;align-items:center;gap:12px;">
+    <div id="xp-level" style="font-size:12px;font-weight:700;min-width:90px;color:var(--plum);">🌱 مبتدئ</div>
+    <div style="flex:1;"><div class="prog-wrap"><div class="prog-fill" id="xp-bar" style="background:var(--plum);width:0%"></div></div></div>
+    <div id="xp-num" style="font-family:var(--mono);font-size:12px;color:var(--ink3);min-width:70px;text-align:left;">0 / 100</div>
+  </div>
+
+  <!-- SUMMARIES -->
+  <div class="summary-strip" id="home-summaries"></div>
+
+  <!-- TODAY'S QUICK ACTIONS -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--gold)"></span> check-in الصبح</div>
+    <div id="morning-checkin">
+      <p style="font-size:13px;color:var(--ink2);margin-bottom:12px;">هتعمل إيه النهارده؟ اختار أولوياتك:</p>
+      <div id="priority-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;"></div>
+      <button class="btn btn-primary" style="margin-top:12px;width:100%;" onclick="saveMorningCheckin()">حفظ أولويات اليوم ✓</button>
+    </div>
+  </div>
+
+  <!-- RECURRING DAILY TASKS -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--plum)"></span>مهامي اليومية الثابتة
+      <button class="btn btn-ghost btn-sm" style="margin-right:auto;font-size:11px;" onclick="toggleAddRecurring()">+ أضف مهمة</button>
+    </div>
+    <div id="add-recurring-form" style="display:none;margin-bottom:12px;padding:10px;background:var(--bg2);border-radius:var(--rad);">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="recurring-name" placeholder="مثلاً: مذاكرة ساعة، تمرين..." style="flex:1;min-width:140px;">
+        <select id="recurring-icon" style="width:80px;">
+          <option value="📌">📌</option><option value="📚">📚</option><option value="💪">💪</option>
+          <option value="✍️">✍️</option><option value="🎯">🎯</option><option value="🕐">🕐</option>
+          <option value="💼">💼</option><option value="🌿">🌿</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="addRecurringTask()">+ أضف</button>
+      </div>
+    </div>
+    <div id="recurring-tasks-list"></div>
+  </div>
+
+  <!-- DAILY PROGRESS -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--sage)"></span>تقدم اليوم</div>
+    <div id="home-progress-list"></div>
+  </div>
+</div>
+
+<!-- ============================= DEEN ============================= -->
+<div class="page" id="page-deen">
+  <div class="pg-title">الدين والروحانيات ☪</div>
+
+  <!-- PRAYERS -->
+  <div class="card bg-gold">
+    <div class="card-title"><span class="dot" style="background:var(--gold)"></span>الصلوات</div>
+    <div class="prayer-grid" id="prayer-grid"></div>
+    <div style="margin-top:10px;font-size:11px;color:var(--ink3);text-align:center;">
+      اضغط <strong>ف</strong> = فريضة &nbsp;|&nbsp; <strong>ق</strong> = قبلية &nbsp;|&nbsp; <strong>ب</strong> = بعدية &nbsp;|&nbsp; <strong>و</strong> = وتر/ضحى
+    </div>
+  </div>
+
+  <!-- QIYAM -->
+  <div class="card">
+    <div class="check-row" onclick="toggleCheck('qiyam')">
+      <div class="check-box" id="cb-qiyam">✓</div>
+      <div style="flex:1">
+        <div class="check-label">قيام الليل</div>
+        <div class="check-sub">ركعتان على الأقل بعد منتصف الليل</div>
+      </div>
+      <span class="tag" id="tag-qiyam">لم يتم</span>
+    </div>
+  </div>
+
+  <!-- QURAN -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--sage)"></span>القرآن الكريم</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      <input type="number" id="quran-pages" placeholder="عدد الصفحات" min="0" max="100" style="flex:1;">
+      <button class="btn btn-primary btn-sm" onclick="saveQuran()">حفظ</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;color:var(--ink2);">الهدف اليومي:</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="number" id="quran-goal" placeholder="5" min="1" max="50" style="width:60px;" oninput="saveQuranGoal()">
+        <span style="font-size:13px;color:var(--ink3);">صفحات</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;">
+      <span style="color:var(--ink3);">اليوم:</span>
+      <span id="quran-today" style="font-family:var(--mono);font-weight:500;">0 صفحة</span>
+    </div>
+  </div>
+
+  <!-- ADHKAR -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--teal)"></span>الأذكار</div>
+    <div class="check-row" onclick="toggleCheck('adhkar-sabah')">
+      <div class="check-box" id="cb-adhkar-sabah">✓</div>
+      <div style="flex:1"><div class="check-label">أذكار الصباح</div><div class="check-sub">بعد الفجر</div></div>
+      <span class="tag" id="tag-adhkar-sabah">لم تُقرأ</span>
+    </div>
+    <div class="check-row" onclick="toggleCheck('adhkar-masaa')">
+      <div class="check-box" id="cb-adhkar-masaa">✓</div>
+      <div style="flex:1"><div class="check-label">أذكار المساء</div><div class="check-sub">بعد العصر</div></div>
+      <span class="tag" id="tag-adhkar-masaa">لم تُقرأ</span>
+    </div>
+    <div class="check-row" onclick="toggleCheck('adhkar-nawm')">
+      <div class="check-box" id="cb-adhkar-nawm">✓</div>
+      <div style="flex:1"><div class="check-label">أذكار النوم</div><div class="check-sub">قبل النوم</div></div>
+      <span class="tag" id="tag-adhkar-nawm">لم تُقرأ</span>
+    </div>
+    <div class="check-row" onclick="toggleCheck('wird')">
+      <div class="check-box" id="cb-wird">✓</div>
+      <div style="flex:1"><div class="check-label">الورد اليومي</div><div class="check-sub">تسبيح أو استغفار</div></div>
+      <span class="tag" id="tag-wird">لم يتم</span>
+    </div>
+  </div>
+
+  <!-- DEEN STREAK -->
+  <div class="grid-2">
+    <div class="stat-mini"><div class="stat-num color-gold" id="deen-streak">0</div><div class="stat-lbl">يوم streak دين</div></div>
+    <div class="stat-mini"><div class="stat-num color-sage" id="deen-prayers-done">0/5</div><div class="stat-lbl">صلوات اليوم</div></div>
+  </div>
+</div>
+
+<!-- ============================= STUDY ============================= -->
+<div class="page" id="page-study">
+  <div class="pg-title">الدراسة والكلية 📚</div>
+
+  <!-- ADD SUBJECT -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--navy)"></span>إضافة مادة</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="text" id="new-subject" placeholder="اسم المادة..." style="flex:1;min-width:140px;">
+      <input type="number" id="subject-chapters" placeholder="عدد المحاضرات" style="width:140px;" min="1">
+      <button class="btn btn-primary btn-sm" onclick="addSubject()">+ أضف</button>
+    </div>
+  </div>
+
+  <!-- SUBJECTS LIST -->
+  <div id="subjects-list"></div>
+
+  <!-- SESSION LOG -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--plum)"></span>تسجيل جلسة مذاكرة</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <select id="session-subject" style="flex:1;min-width:130px;"><option value="">اختر المادة</option></select>
+      <input type="number" id="session-mins" placeholder="الوقت (دقيقة)" style="width:140px;" min="1">
+    </div>
+    <textarea id="session-note" placeholder="ملخص سريع... (اختياري)" style="height:55px;margin-bottom:8px;"></textarea>
+    <button class="btn btn-primary btn-sm" onclick="logSession()">✓ سجل الجلسة</button>
+  </div>
+
+  <!-- SESSIONS LOG -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--teal)"></span>سجل جلسات اليوم</div>
+    <div id="sessions-today" class="scroll-list"></div>
+  </div>
+</div>
+
+<!-- ============================= GYM ============================= -->
+<div class="page" id="page-gym">
+  <div class="pg-title">الجيم والصحة 💪</div>
+
+  <!-- TODAY'S SPLIT -->
+  <div class="card bg-clay">
+    <div class="card-title"><span class="dot" style="background:var(--clay)"></span>تمرين اليوم</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <select id="gym-split" style="flex:1;" onchange="loadExercisesForSplit()">
+        <option value="">اختر البروجرام</option>
+        <option value="chest">صدر + ترايسبس</option>
+        <option value="back">ظهر + بايسبس</option>
+        <option value="legs">أرجل</option>
+        <option value="shoulders">أكتاف</option>
+        <option value="full">فول بودي</option>
+        <option value="cardio">كارديو</option>
+        <option value="rest">يوم راحة</option>
+        <option value="custom">مخصص</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="logGymDay()">✓ سجل</button>
+    </div>
+    <div id="exercise-list"></div>
+    <button class="btn btn-ghost btn-sm" onclick="addExercise()" style="margin-top:8px;">+ أضف تمرين</button>
+  </div>
+
+  <!-- WATER + SLEEP + WEIGHT -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--navy)"></span>المياه 💧</div>
+      <div style="font-size:12px;color:var(--ink3);margin-bottom:6px;">هدف: 8 أكواب | <span id="water-count">0</span> / 8</div>
+      <div class="water-grid" id="water-grid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--plum)"></span>النوم 🌙</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input type="text" id="sleep-from" placeholder="نمت (11:30)" style="flex:1;font-size:12px;">
+        <input type="text" id="sleep-to" placeholder="صحيت (7:00)" style="flex:1;font-size:12px;">
+      </div>
+      <button class="btn btn-primary btn-sm" style="width:100%;" onclick="saveSleep()">✓ سجل</button>
+      <div id="sleep-display" style="margin-top:8px;font-size:12px;color:var(--ink3);text-align:center;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--teal)"></span>الوزن</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="number" id="weight-input" placeholder="وزنك بالكيلو..." style="flex:1;" step="0.1">
+      <button class="btn btn-primary btn-sm" onclick="saveWeight()">✓ سجل</button>
+    </div>
+    <div id="weight-history" style="margin-top:10px;font-size:12px;color:var(--ink3);"></div>
+  </div>
+</div>
+
+<!-- ============================= FOOD ============================= -->
+<div class="page" id="page-food">
+  <div class="pg-title">الأكل والتغذية 🥗</div>
+
+  <!-- DAILY CHECK -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--sage)"></span>check-in سريع</div>
+    <p style="font-size:13px;color:var(--ink2);margin-bottom:10px;">أكلت صح النهارده؟</p>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" style="flex:1;border-color:var(--sage-bdr);" onclick="setFoodRating('good')">✅ أيوه</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="setFoodRating('ok')">🟡 تقريباً</button>
+      <button class="btn btn-ghost" style="flex:1;border-color:var(--clay-bdr);" onclick="setFoodRating('bad')">❌ لأ</button>
+    </div>
+    <div id="food-rating-display" style="margin-top:10px;text-align:center;font-size:13px;color:var(--ink3);"></div>
+  </div>
+
+  <!-- MEALS -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--gold)"></span>تسجيل الوجبات</div>
+    <div id="meal-slots">
+      <div class="meal-slot" data-meal="breakfast">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;color:var(--gold);">🌅 الفطار</div>
+        <textarea class="meal-text" data-meal="breakfast" placeholder="كتبت إيه؟..." style="height:45px;margin-bottom:4px;"></textarea>
+      </div>
+      <div class="divider"></div>
+      <div class="meal-slot" data-meal="lunch">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;color:var(--clay);">☀️ الغداء</div>
+        <textarea class="meal-text" data-meal="lunch" placeholder="كتبت إيه؟..." style="height:45px;margin-bottom:4px;"></textarea>
+      </div>
+      <div class="divider"></div>
+      <div class="meal-slot" data-meal="dinner">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;color:var(--navy);">🌙 العشاء</div>
+        <textarea class="meal-text" data-meal="dinner" placeholder="كتبت إيه؟..." style="height:45px;margin-bottom:4px;"></textarea>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" style="margin-top:10px;width:100%;" onclick="saveMeals()">✓ حفظ الوجبات</button>
+  </div>
+
+  <!-- NOTES -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--plum)"></span>ملاحظات التغذية</div>
+    <textarea id="food-notes" placeholder="تجنب السكريات... أكثر من البروتين... إلخ" style="height:80px;"></textarea>
+    <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="saveFoodNotes()">حفظ</button>
+  </div>
+</div>
+
+<!-- ============================= ENTERTAINMENT ============================= -->
+<div class="page" id="page-entertain">
+  <div class="pg-title">الترفيه والوقت الحر 🎬</div>
+
+  <!-- BALANCE METER -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--teal)"></span>توازن الترفيه</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+      <span style="font-size:13px;color:var(--ink2);">وقت الترفيه اليوم (دقيقة):</span>
+      <input type="number" id="entertain-mins" placeholder="60" style="width:80px;" min="0" oninput="updateBalanceMeter()">
+    </div>
+    <div class="prog-wrap" style="height:8px;margin-bottom:6px;">
+      <div class="prog-fill" id="balance-bar" style="background:var(--sage);width:0%"></div>
+    </div>
+    <div id="balance-label" style="font-size:12px;color:var(--ink3);">أدخل الوقت اللي قضيته</div>
+  </div>
+
+  <!-- WATCHLIST FILMS/SERIES -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--clay)"></span>Watchlist — أفلام ومسلسلات</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <input type="text" id="watch-name" placeholder="اسم الفيلم أو المسلسل..." style="flex:1;">
+      <select id="watch-type" style="width:110px;">
+        <option value="film">🎬 فيلم</option>
+        <option value="series">📺 مسلسل</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="addWatchItem()">+ أضف</button>
+    </div>
+    <div id="watchlist" class="scroll-list"></div>
+  </div>
+
+  <!-- YOUTUBE -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--clay)"></span>قنوات يوتيوب المفضلة</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <input type="text" id="yt-name" placeholder="اسم القناة..." style="flex:1;">
+      <input type="text" id="yt-url" placeholder="رابط القناة..." style="flex:1;">
+      <button class="btn btn-primary btn-sm" onclick="addYTChannel()">+ أضف</button>
+    </div>
+    <div id="yt-channels-list"></div>
+  </div>
+
+  <!-- OUTINGS -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--plum)"></span>خروجات الأسبوع</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <input type="text" id="outing-name" placeholder="مع مين؟ أو فين؟" style="flex:1;">
+      <input type="text" id="outing-date" placeholder="التاريخ" style="width:100px;">
+      <button class="btn btn-primary btn-sm" onclick="addOuting()">+ أضف</button>
+    </div>
+    <div id="outings-list"></div>
+  </div>
+</div>
+
+<!-- ============================= ENGLISH ============================= -->
+<div class="page" id="page-english">
+  <div class="pg-title">رحلتي مع الإنجليزي 🌍</div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:12px;">
+      تطبيق الإنجليزي الكامل موجود في ملف منفصل (English Journey).<br>
+      هنا بتتابع تقدمك اليومي في الإنجليزي.
+    </div>
+    <div class="check-row" onclick="toggleCheck('eng-listen')">
+      <div class="check-box" id="cb-eng-listen">✓</div>
+      <div style="flex:1"><div class="check-label">الاستماع الصباحي</div><div class="check-sub">يوتيوب أو بودكاست</div></div>
+      <span class="tag" id="tag-eng-listen">لم يتم</span>
+    </div>
+    <div class="check-row" onclick="toggleCheck('eng-words')">
+      <div class="check-box" id="cb-eng-words">✓</div>
+      <div style="flex:1"><div class="check-label">10 كلمات جديدة</div><div class="check-sub">مرحلة البناء</div></div>
+      <span class="tag" id="tag-eng-words">لم يتم</span>
+    </div>
+    <div class="check-row" onclick="toggleCheck('eng-passive')">
+      <div class="check-box" id="cb-eng-passive">✓</div>
+      <div style="flex:1"><div class="check-label">التعلم السلبي</div><div class="check-sub">في وقت الراحة</div></div>
+      <span class="tag" id="tag-eng-passive">لم يتم</span>
+    </div>
+    <div class="check-row" onclick="toggleCheck('eng-film')">
+      <div class="check-box" id="cb-eng-film">✓</div>
+      <div style="flex:1"><div class="check-label">فيلم أو مسلسل بإنجليزي</div><div class="check-sub">بالسبتايتل الإنجليزي</div></div>
+      <span class="tag" id="tag-eng-film">لم يتم</span>
+    </div>
+    <div class="check-row" onclick="toggleCheck('eng-review')">
+      <div class="check-box" id="cb-eng-review">✓</div>
+      <div style="flex:1"><div class="check-label">مراجعة قبل النوم</div><div class="check-sub">الكلمات + النطق</div></div>
+      <span class="tag" id="tag-eng-review">لم يتم</span>
+    </div>
+    <div class="check-row" onclick="toggleCheck('eng-write')">
+      <div class="check-box" id="cb-eng-write">✓</div>
+      <div style="flex:1"><div class="check-label">خاتمة اليوم — 5 جُمَل</div><div class="check-sub">من إنشائك</div></div>
+      <span class="tag" id="tag-eng-write">لم يتم</span>
+    </div>
+    <div class="divider"></div>
+    <div class="grid-3">
+      <div class="stat-mini"><div class="stat-num color-plum" id="eng-streak">0</div><div class="stat-lbl">يوم streak</div></div>
+      <div class="stat-mini"><div class="stat-num color-navy" id="eng-done">0/6</div><div class="stat-lbl">خطوات اليوم</div></div>
+      <div class="stat-mini"><div class="stat-num color-gold" id="eng-words-total">0</div><div class="stat-lbl">إجمالي كلمات</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA LAYER — localStorage
+   ============================================================ */
+const TODAY = new Date().toDateString();
+
+function getData() {
+  try { return JSON.parse(localStorage.getItem('hayati_v2') || '{}'); }
+  catch { return {}; }
+}
+function setData(d) { localStorage.setItem('hayati_v2', JSON.stringify(d)); }
+
+function getTodayData() {
+  const d = getData();
+  if (!d.days) d.days = {};
+  if (!d.days[TODAY]) d.days[TODAY] = {};
+  return d;
+}
+function saveTodayField(field, value) {
+  const d = getTodayData();
+  d.days[TODAY][field] = value;
+  setData(d);
+}
+function getTodayField(field, def) {
+  const d = getTodayData();
+  const v = d.days[TODAY][field];
+  return v !== undefined ? v : def;
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function toast(msg, dur = 2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+/* ============================================================
+   XP SYSTEM
+   ============================================================ */
+const XP_LEVELS = [
+  {min:0,   max:200,  label:'🌱 مبتدئ'},
+  {min:200, max:500,  label:'📚 متعلم'},
+  {min:500, max:1000, label:'🎯 منظم'},
+  {min:1000,max:2000, label:'🏆 محترف'},
+  {min:2000,max:99999,label:'🌟 خبير'},
+];
+function getXP() { return getData().xp || 0; }
+function addXP(n, reason) {
+  const d = getData();
+  d.xp = Math.max(0, (d.xp||0) + n);
+  setData(d);
+  if (n > 0) toast('+' + n + ' XP — ' + reason);
+  updateXPBar();
+}
+function updateXPBar() {
+  const xp = getXP();
+  const lvl = XP_LEVELS.find(l => xp >= l.min && xp < l.max) || XP_LEVELS[4];
+  const pct = Math.min(100, Math.round(((xp-lvl.min)/(lvl.max-lvl.min))*100));
+  document.getElementById('xp-bar').style.width = pct + '%';
+  document.getElementById('xp-level').textContent = lvl.label;
+  document.getElementById('xp-num').textContent = xp + ' / ' + lvl.max;
+  document.getElementById('nav-xp').textContent = xp;
+}
+
+/* ============================================================
+   GENERIC CHECKBOX TOGGLE
+   ============================================================ */
+function toggleCheck(key) {
+  const current = getTodayField('check_'+key, false);
+  const newVal = !current;
+  saveTodayField('check_'+key, newVal);
+  renderCheck(key, newVal);
+  addXP(newVal ? 5 : -5, 'إنجاز');
+  updateHomeSummaries();
+}
+function renderCheck(key, done) {
+  const cb = document.getElementById('cb-'+key);
+  const tag = document.getElementById('tag-'+key);
+  if (!cb) return;
+  if (done) {
+    cb.classList.add('done');
+    cb.textContent = '✓';
+    if (cb.nextElementSibling) cb.nextElementSibling.querySelector('.check-label')?.classList.add('done-text');
+    if (tag) { tag.textContent = 'تم ✓'; tag.className = 'tag tag-done'; }
+  } else {
+    cb.classList.remove('done');
+    cb.textContent = '✓';
+    if (tag) { tag.textContent = 'لم يتم'; tag.className = 'tag'; }
+  }
+}
+function loadAllChecks(keys) {
+  keys.forEach(k => renderCheck(k, getTodayField('check_'+k, false)));
+}
+
+/* ============================================================
+   PAGE NAVIGATION
+   ============================================================ */
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const map = {home:0,deen:1,study:2,gym:3,food:4,entertain:5,english:6,work:7,channels:8};
+  document.querySelectorAll('.nav-tab')[map[id]]?.classList.add('active');
+  if (id === 'home') renderHome();
+  if (id === 'deen') renderDeen();
+  if (id === 'study') renderStudy();
+  if (id === 'gym') renderGym();
+  if (id === 'food') renderFood();
+  if (id === 'entertain') renderEntertain();
+  if (id === 'english') renderEnglish();
+  if (id === 'work') renderWork();
+  if (id === 'channels') renderChannels();
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+const SECTIONS = [
+  { id: 'deen',     label: 'الدين',     color: 'gold',  icon: '☪' },
+  { id: 'study',    label: 'الدراسة',   color: 'navy',  icon: '📚' },
+  { id: 'gym',      label: 'الجيم',     color: 'clay',  icon: '💪' },
+  { id: 'food',     label: 'الأكل',     color: 'sage',  icon: '🥗' },
+  { id: 'english',  label: 'الإنجليزي', color: 'plum',  icon: '🌍' },
+  { id: 'entertain',label: 'الترفيه',   color: 'teal',  icon: '🎬' },
+];
+
+function renderHome() {
+  // Date
+  const now = new Date();
+  document.getElementById('home-date').textContent =
+    now.toLocaleDateString('ar-EG', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+  updateXPBar();
+  document.getElementById('nav-streak').textContent = getData().streak || 0;
+
+  // Morning check-in priorities
+  const saved = getTodayField('priorities', []);
+  const grid = document.getElementById('priority-grid');
+  grid.innerHTML = SECTIONS.map(s => `
+    <div onclick="togglePriority('${s.id}', this)"
+      style="padding:10px;border-radius:var(--rad);border:1.5px solid var(--border);
+             background:var(--surface);cursor:pointer;text-align:center;transition:all 0.15s;
+             ${saved.includes(s.id) ? 'border-color:var(--'+s.color+');background:var(--'+s.color+'-bg);' : ''}">
+      <div style="font-size:18px;margin-bottom:4px;">${s.icon}</div>
+      <div style="font-size:12px;font-weight:700;">${s.label}</div>
+    </div>
+  `).join('');
+
+  updateHomeSummaries();
+  renderHomeDailyProgress();
+  renderRecurringTasks();
+}
+
+function togglePriority(id, el) {
+  const d = getTodayData();
+  let p = d.days[TODAY].priorities || [];
+  if (p.includes(id)) { p = p.filter(x => x !== id); el.style.borderColor = 'var(--border)'; el.style.background = 'var(--surface)'; }
+  else { p.push(id); }
+  saveTodayField('priorities', p);
+  // re-render to show colors properly
+  const saved = p;
+  const sec = SECTIONS.find(s => s.id === id);
+  if (sec && p.includes(id)) {
+    el.style.borderColor = 'var(--'+sec.color+')';
+    el.style.background = 'var(--'+sec.color+'-bg)';
+  }
+}
+function saveMorningCheckin() {
+  toast('تم حفظ أولوياتك اليوم 🌅');
+  addXP(10, 'check-in الصبح ✅');
+}
+
+function updateHomeSummaries() {
+  const prayers = getTodayField('prayers', {});
+  const prayersDone = ['fajr','dhuhr','asr','maghrib','isha'].filter(p => prayers[p+'_fard']).length;
+  const engDone = ['eng-listen','eng-words','eng-passive','eng-film','eng-review','eng-write']
+    .filter(k => getTodayField('check_'+k, false)).length;
+  const waterDone = getTodayField('water', 0);
+  const gymLogged = getTodayField('gym_split', '') ? '✓' : '—';
+  const quranPages = getTodayField('quran_pages', 0);
+  const studySessions = getTodayField('study_sessions', []).length;
+
+  document.getElementById('home-summaries').innerHTML = `
+    <div class="summary-card gold"><div class="sum-title">الصلوات</div><div class="sum-val">${prayersDone}/5</div><div class="sum-sub">فروض اليوم</div></div>
+    <div class="summary-card sage"><div class="sum-title">القرآن</div><div class="sum-val">${quranPages}</div><div class="sum-sub">صفحة</div></div>
+    <div class="summary-card navy"><div class="sum-title">الدراسة</div><div class="sum-val">${studySessions}</div><div class="sum-sub">جلسات</div></div>
+    <div class="summary-card clay"><div class="sum-title">الجيم</div><div class="sum-val">${gymLogged}</div><div class="sum-sub">التمرين</div></div>
+    <div class="summary-card plum"><div class="sum-title">الإنجليزي</div><div class="sum-val">${engDone}/6</div><div class="sum-sub">خطوات</div></div>
+    <div class="summary-card teal"><div class="sum-title">المياه</div><div class="sum-val">${waterDone}/8</div><div class="sum-sub">أكواب</div></div>
+  `;
+
+  // Score
+  const total = prayersDone + engDone + (waterDone >= 8 ? 1 : 0) + studySessions;
+  const max = 5 + 6 + 1 + 3;
+  document.getElementById('home-score').textContent = total + ' / ' + max;
+}
+
+function renderHomeDailyProgress() {
+  const items = [
+    { label: 'الصلوات الخمس', done: ['fajr','dhuhr','asr','maghrib','isha'].filter(p => {const pr=getTodayField('prayers',{}); return pr[p+'_fard'];}).length, total: 5, color: 'var(--gold)' },
+    { label: 'خطوات الإنجليزي', done: ['eng-listen','eng-words','eng-passive','eng-film','eng-review','eng-write'].filter(k=>getTodayField('check_'+k,false)).length, total: 6, color: 'var(--plum)' },
+    { label: 'كوبايات الماء', done: getTodayField('water',0), total: 8, color: 'var(--navy)' },
+    { label: 'الأذكار', done: ['adhkar-sabah','adhkar-masaa','adhkar-nawm','wird'].filter(k=>getTodayField('check_'+k,false)).length, total: 4, color: 'var(--teal)' },
+  ];
+  document.getElementById('home-progress-list').innerHTML = items.map(it => `
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+        <span>${it.label}</span>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--ink3);">${it.done}/${it.total}</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" style="background:${it.color};width:${Math.round((it.done/it.total)*100)}%"></div></div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   DEEN
+   ============================================================ */
+const PRAYERS = [
+  { id:'fajr',   name:'الفجر',   sunnah:['ق2'] },
+  { id:'dhuhr',  name:'الظهر',   sunnah:['ق4','ب2'] },
+  { id:'asr',    name:'العصر',   sunnah:[] },
+  { id:'maghrib',name:'المغرب',  sunnah:['ب2'] },
+  { id:'isha',   name:'العشاء',  sunnah:['ب2','و1'] },
+];
+
+function renderDeen() {
+  renderPrayers();
+  loadAllChecks(['qiyam','adhkar-sabah','adhkar-masaa','adhkar-nawm','wird']);
+  const quranPages = getTodayField('quran_pages', 0);
+  document.getElementById('quran-today').textContent = quranPages + ' صفحة';
+  const d = getData();
+  document.getElementById('quran-goal').value = d.quranGoal || 5;
+  if (document.getElementById('quran-pages')) document.getElementById('quran-pages').value = quranPages || '';
+  updateDeenStats();
+}
+
+function renderPrayers() {
+  const prayers = getTodayField('prayers', {});
+  const grid = document.getElementById('prayer-grid');
+  let html = '';
+  PRAYERS.forEach(p => {
+    const fardDone = prayers[p.id + '_fard'];
+    let icons = '';
+    // Fard icon
+    icons += '<div class="p-icon ' + (fardDone ? 'on' : '') + '" data-pid="' + p.id + '" data-type="fard" title="الفريضة">ف</div>';
+    // Sunnah icons
+    p.sunnah.forEach((s, i) => {
+      const sKey = p.id + '_s' + i;
+      const sLabel = s.startsWith('ق') ? 'ق' : s.startsWith('ب') ? 'ب' : 'و';
+      icons += '<div class="p-icon ' + (prayers[sKey] ? 'sunnah-on' : '') + '" data-pid="' + p.id + '" data-type="s' + i + '" title="' + s + '">' + sLabel + '</div>';
+    });
+    html += '<div class="prayer-cell ' + (fardDone ? 'fard-done' : '') + '" id="pcell-' + p.id + '">';
+    html += '<div class="prayer-name">' + p.name + '</div>';
+    html += '<div class="prayer-icons">' + icons + '</div>';
+    html += '</div>';
+  });
+  grid.innerHTML = html;
+  // Event delegation - attach once
+  grid.onclick = function(e) {
+    const icon = e.target.closest('.p-icon');
+    if (!icon) return;
+    togglePrayerIcon(icon.dataset.pid, icon.dataset.type, icon);
+  };
+}
+
+function togglePrayerIcon(prayerId, type, el) {
+  event.stopPropagation();
+  const d = getTodayData();
+  if (!d.days[TODAY].prayers) d.days[TODAY].prayers = {};
+  const key = prayerId + '_' + type;
+  const newVal = !d.days[TODAY].prayers[key];
+  d.days[TODAY].prayers[key] = newVal;
+  setData(d);
+  if (type === 'fard') {
+    el.classList.toggle('on', newVal);
+    document.getElementById('pcell-'+prayerId)?.classList.toggle('fard-done', newVal);
+    addXP(newVal ? 15 : -15, 'صلاة');
+  } else {
+    el.classList.toggle('sunnah-on', newVal);
+    addXP(newVal ? 5 : -5, 'سنة');
+  }
+  updateDeenStats();
+  updateHomeSummaries();
+}
+
+function saveQuran() {
+  const pages = parseInt(document.getElementById('quran-pages').value) || 0;
+  saveTodayField('quran_pages', pages);
+  document.getElementById('quran-today').textContent = pages + ' صفحة';
+  addXP(pages * 3, 'قراءة القرآن 📖');
+  updateHomeSummaries();
+  toast('تم تسجيل ' + pages + ' صفحة ✓');
+}
+function saveQuranGoal() {
+  const g = parseInt(document.getElementById('quran-goal').value) || 5;
+  const d = getData(); d.quranGoal = g; setData(d);
+}
+function updateDeenStats() {
+  const prayers = getTodayField('prayers', {});
+  const done = PRAYERS.filter(p => prayers[p.id+'_fard']).length;
+  document.getElementById('deen-prayers-done').textContent = done + '/5';
+  const d = getData();
+  document.getElementById('deen-streak').textContent = d.deenStreak || 0;
+}
+
+/* ============================================================
+   STUDY
+   ============================================================ */
+function renderStudy() {
+  renderSubjects();
+  renderSessionsToday();
+  // populate subject select
+  const sel = document.getElementById('session-subject');
+  const subjects = (getData().subjects || []);
+  sel.innerHTML = '<option value="">اختر المادة</option>' +
+    subjects.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+}
+
+function addSubject() {
+  const name = document.getElementById('new-subject').value.trim();
+  const chapters = parseInt(document.getElementById('subject-chapters').value) || 10;
+  if (!name) { toast('اكتب اسم المادة!'); return; }
+  const d = getData();
+  if (!d.subjects) d.subjects = [];
+  if (d.subjects.some(s => s.name === name)) { toast('المادة دي موجودة!'); return; }
+  d.subjects.push({ name, chapters, done: 0 });
+  setData(d);
+  document.getElementById('new-subject').value = '';
+  document.getElementById('subject-chapters').value = '';
+  renderStudy();
+  toast('تمت إضافة ' + name + ' ✓');
+}
+
+function renderSubjects() {
+  const subjects = (getData().subjects || []);
+  const el = document.getElementById('subjects-list');
+  if (!subjects.length) {
+    el.innerHTML = '<div style="text-align:center;padding:1.5rem;color:var(--ink3);font-size:13px;">ما فيش مواد مضافة لحد دلوقتي</div>';
+    return;
+  }
+  let subHtml = '';
+  subjects.forEach((s, i) => {
+    const pct = s.chapters ? Math.round((s.done / s.chapters) * 100) : 0;
+    subHtml += '<div class="card" style="margin-bottom:8px;">';
+    subHtml += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">';
+    subHtml += '<div style="flex:1;font-size:14px;font-weight:700;">' + s.name + '</div>';
+    subHtml += '<div style="display:flex;align-items:center;gap:6px;">';
+    subHtml += '<button class="btn btn-ghost btn-sm" data-subj="' + i + '" data-delta="-1">−</button>';
+    subHtml += '<span style="font-family:var(--mono);font-size:13px;">' + s.done + '/' + s.chapters + '</span>';
+    subHtml += '<button class="btn btn-ghost btn-sm" data-subj="' + i + '" data-delta="1">+</button>';
+    subHtml += '</div>';
+    subHtml += '<button class="btn btn-danger btn-sm" data-remove-subj="' + i + '">✕</button>';
+    subHtml += '</div>';
+    subHtml += '<div class="prog-wrap"><div class="prog-fill" style="background:var(--navy);width:' + pct + '%"></div></div>';
+    subHtml += '<div style="font-size:11px;color:var(--ink3);margin-top:4px;">' + pct + '% مكتمل</div>';
+    subHtml += '</div>';
+  });
+  el.innerHTML = subHtml;
+  // Event delegation
+  el.onclick = function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.subj !== undefined && btn.dataset.delta) changeSubjectProgress(parseInt(btn.dataset.subj), parseInt(btn.dataset.delta));
+    if (btn.dataset.removeSubj !== undefined) removeSubject(parseInt(btn.dataset.removeSubj));
+  };
+}
+
+function changeSubjectProgress(i, delta) {
+  const d = getData();
+  d.subjects[i].done = Math.max(0, Math.min(d.subjects[i].chapters, (d.subjects[i].done||0)+delta));
+  setData(d);
+  if (delta > 0) addXP(8, 'محاضرة منجزة 📚');
+  renderSubjects();
+}
+function removeSubject(i) {
+  if (!confirm('حذف المادة دي؟')) return;
+  const d = getData(); d.subjects.splice(i,1); setData(d); renderStudy();
+}
+
+function logSession() {
+  const subj = document.getElementById('session-subject').value;
+  const mins = parseInt(document.getElementById('session-mins').value) || 0;
+  const note = document.getElementById('session-note').value.trim();
+  if (!subj || !mins) { toast('اختر المادة وأدخل الوقت!'); return; }
+  const d = getTodayData();
+  if (!d.days[TODAY].study_sessions) d.days[TODAY].study_sessions = [];
+  d.days[TODAY].study_sessions.push({ subj, mins, note, time: new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) });
+  setData(d);
+  document.getElementById('session-mins').value = '';
+  document.getElementById('session-note').value = '';
+  addXP(Math.round(mins/5), 'مذاكرة 📚');
+  renderSessionsToday();
+  updateHomeSummaries();
+  toast('تم تسجيل الجلسة ✓');
+}
+
+function renderSessionsToday() {
+  const sessions = getTodayField('study_sessions', []);
+  const el = document.getElementById('sessions-today');
+  if (!sessions.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:0.5rem 0;">لا توجد جلسات اليوم</div>'; return; }
+  let sessHtml = '';
+  sessions.forEach((s, i) => {
+    sessHtml += '<div class="exercise-row">';
+    sessHtml += '<div style="flex:1;"><div class="ex-name">' + s.subj + '</div>';
+    if (s.note) sessHtml += '<div style="font-size:12px;color:var(--ink3);">' + s.note + '</div>';
+    sessHtml += '</div>';
+    sessHtml += '<div class="ex-sets">' + s.mins + ' دقيقة</div>';
+    sessHtml += '<div style="font-size:11px;color:var(--ink3);">' + s.time + '</div>';
+    sessHtml += '</div>';
+  });
+  el.innerHTML = sessHtml;
+}
+
+/* ============================================================
+   GYM
+   ============================================================ */
+const SPLITS = {
+  chest: ['Bench Press','Incline Press','Cable Fly','Tricep Pushdown','Skull Crusher'],
+  back:  ['Pull-up','Barbell Row','Lat Pulldown','Seated Row','Bicep Curl'],
+  legs:  ['Squat','Leg Press','Romanian Deadlift','Leg Curl','Calf Raise'],
+  shoulders:['Overhead Press','Lateral Raise','Front Raise','Face Pull','Shrug'],
+  full:  ['Squat','Bench Press','Barbell Row','Overhead Press','Deadlift'],
+  cardio:['Treadmill 20 min','Cycling 15 min'],
+  rest:  [],
+};
+
+function renderGym() {
+  const split = getTodayField('gym_split','');
+  if (split) document.getElementById('gym-split').value = split;
+  renderExerciseList();
+  renderWater();
+  const sleep = getTodayField('sleep',{});
+  if (sleep.from) { document.getElementById('sleep-from').value = sleep.from; document.getElementById('sleep-to').value = sleep.to || ''; document.getElementById('sleep-display').textContent = sleep.label || ''; }
+  const wh = (getData().weights || []).slice(-3).map(w => `${w.date}: ${w.val} كجم`).join(' — ');
+  document.getElementById('weight-history').textContent = wh || 'لا يوجد سجل وزن بعد';
+}
+
+function loadExercisesForSplit() {
+  const split = document.getElementById('gym-split').value;
+  saveTodayField('gym_split', split);
+  const exs = (SPLITS[split] || []).map(name => ({ name, sets: 3, reps: 10, done: false }));
+  saveTodayField('gym_exercises', exs);
+  renderExerciseList();
+}
+
+function renderExerciseList() {
+  const exs = getTodayField('gym_exercises', []);
+  const el = document.getElementById('exercise-list');
+  if (!exs.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;">اختر البروجرام أو أضف تمرين</div>'; return; }
+  let exHtml = '';
+  exs.forEach((ex, i) => {
+    exHtml += '<div class="exercise-row" id="exrow-' + i + '" style="' + (ex.done ? 'opacity:0.5;' : '') + '">';
+    exHtml += '<input type="checkbox" ' + (ex.done ? 'checked' : '') + ' data-ex="' + i + '" style="flex-shrink:0;width:16px;height:16px;cursor:pointer;">';
+    exHtml += '<div class="ex-name">' + ex.name + '</div>';
+    exHtml += '<input type="number" value="' + ex.sets + '" min="1" max="10" data-ex="' + i + '" data-field="sets" style="width:42px;font-size:12px;padding:4px;">';
+    exHtml += '<span style="font-size:12px;color:var(--ink3);">×</span>';
+    exHtml += '<input type="number" value="' + ex.reps + '" min="1" max="100" data-ex="' + i + '" data-field="reps" style="width:48px;font-size:12px;padding:4px;">';
+    exHtml += '</div>';
+  });
+  el.innerHTML = exHtml;
+  el.onchange = function(e) {
+    const t = e.target;
+    if (t.type === 'checkbox' && t.dataset.ex !== undefined) toggleExercise(parseInt(t.dataset.ex), t);
+    if (t.type === 'number' && t.dataset.ex !== undefined) updateExSet(parseInt(t.dataset.ex), t.dataset.field, t.value);
+  };
+}
+function toggleExercise(i, el) {
+  const exs = getTodayField('gym_exercises', []);
+  exs[i].done = el.checked;
+  saveTodayField('gym_exercises', exs);
+  document.getElementById('exrow-'+i).style.opacity = el.checked ? '0.5' : '1';
+  addXP(el.checked ? 5 : -5, 'تمرين');
+}
+function updateExSet(i, field, val) {
+  const exs = getTodayField('gym_exercises', []);
+  exs[i][field] = parseInt(val) || 1;
+  saveTodayField('gym_exercises', exs);
+}
+function addExercise() {
+  const name = prompt('اسم التمرين:');
+  if (!name) return;
+  const exs = getTodayField('gym_exercises', []);
+  exs.push({ name, sets:3, reps:10, done:false });
+  saveTodayField('gym_exercises', exs);
+  renderExerciseList();
+}
+function logGymDay() {
+  const split = document.getElementById('gym-split').value;
+  if (!split) { toast('اختر البروجرام!'); return; }
+  saveTodayField('gym_split', split);
+  addXP(20, 'يوم جيم ✅');
+  updateHomeSummaries();
+  toast('تم تسجيل تمرين اليوم ✓');
+}
+
+// WATER
+function renderWater() {
+  const count = getTodayField('water', 0);
+  document.getElementById('water-count').textContent = count;
+  const grid = document.getElementById('water-grid');
+  grid.innerHTML = Array.from({length:8}, (_,i) => `
+    <div class="water-cup ${i < count ? 'filled' : ''}" onclick="setWater(${i+1})" title="كوب ${i+1}">
+      <div class="fill" style="height:${i < count ? '100%' : '0%'}"></div>
+    </div>
+  `).join('');
+}
+function setWater(n) {
+  const current = getTodayField('water', 0);
+  const newVal = current === n ? n-1 : n;
+  saveTodayField('water', Math.max(0, newVal));
+  const diff = newVal - current;
+  if (diff !== 0) addXP(diff * 2, 'ماء');
+  renderWater();
+  updateHomeSummaries();
+}
+
+// SLEEP
+function saveSleep() {
+  const from = document.getElementById('sleep-from').value;
+  const to = document.getElementById('sleep-to').value;
+  const label = from && to ? 'نمت ' + from + ' — صحيت ' + to : '';
+  saveTodayField('sleep', { from, to, label });
+  document.getElementById('sleep-display').textContent = label;
+  addXP(5, 'سجلت النوم 🌙');
+  toast('تم تسجيل النوم ✓');
+}
+
+// WEIGHT
+function saveWeight() {
+  const val = parseFloat(document.getElementById('weight-input').value);
+  if (!val) { toast('أدخل وزنك!'); return; }
+  const d = getData();
+  if (!d.weights) d.weights = [];
+  d.weights.push({ val, date: new Date().toLocaleDateString('ar-EG') });
+  if (d.weights.length > 30) d.weights = d.weights.slice(-30);
+  setData(d);
+  document.getElementById('weight-input').value = '';
+  renderGym();
+  toast('تم تسجيل الوزن: ' + val + ' كجم ✓');
+}
+
+/* ============================================================
+   FOOD
+   ============================================================ */
+function renderFood() {
+  const rating = getTodayField('food_rating','');
+  const meals = getTodayField('meals', {});
+  if (rating) document.getElementById('food-rating-display').textContent =
+    rating==='good'?'✅ أيوه، أكلت صح!':rating==='ok'?'🟡 تقريباً':'❌ النهارده مكنش كويس';
+  document.querySelectorAll('.meal-text').forEach(ta => {
+    const m = ta.dataset.meal;
+    ta.value = meals[m] || '';
+  });
+  const d = getData();
+  if (d.foodNotes) document.getElementById('food-notes').value = d.foodNotes;
+}
+function setFoodRating(r) {
+  saveTodayField('food_rating', r);
+  document.getElementById('food-rating-display').textContent =
+    r==='good'?'✅ ممتاز! أكلت صح اليوم':r==='ok'?'🟡 تقريباً — محاولة أحسن بكره!':'❌ مش مشكلة، بكره أحسن';
+  addXP(3, 'check-in الأكل 🥗');
+  toast('تم ✓');
+}
+function saveMeals() {
+  const meals = {};
+  document.querySelectorAll('.meal-text').forEach(ta => { meals[ta.dataset.meal] = ta.value; });
+  saveTodayField('meals', meals);
+  addXP(5, 'سجلت وجباتك 🍽️');
+  toast('تم حفظ الوجبات ✓');
+}
+function saveFoodNotes() {
+  const d = getData(); d.foodNotes = document.getElementById('food-notes').value; setData(d);
+  toast('تم حفظ الملاحظات ✓');
+}
+
+/* ============================================================
+   ENTERTAINMENT
+   ============================================================ */
+function renderEntertain() {
+  updateBalanceMeter();
+  renderWatchlist();
+  renderYTChannels();
+  renderOutings();
+  const mins = getTodayField('entertain_mins', 0);
+  if (mins) document.getElementById('entertain-mins').value = mins;
+}
+
+function updateBalanceMeter() {
+  const mins = parseInt(document.getElementById('entertain-mins')?.value) || 0;
+  saveTodayField('entertain_mins', mins);
+  const pct = Math.min(100, Math.round((mins/180)*100));
+  const bar = document.getElementById('balance-bar');
+  const lbl = document.getElementById('balance-label');
+  if (!bar) return;
+  bar.style.width = pct + '%';
+  bar.style.background = pct < 40 ? 'var(--sage)' : pct < 70 ? 'var(--gold)' : 'var(--clay)';
+  lbl.textContent = mins <= 60 ? '✅ توازن كويس — ' + mins + ' دقيقة' :
+                    mins <= 120 ? '🟡 معقول — تأكد إنك خلصت أولوياتك أول' :
+                    '⚠️ كتير — خد بالك من وقتك!';
+}
+
+function addWatchItem() {
+  const name = document.getElementById('watch-name').value.trim();
+  const type = document.getElementById('watch-type').value;
+  if (!name) { toast('اكتب الاسم!'); return; }
+  const d = getData(); if (!d.watchlist) d.watchlist = [];
+  d.watchlist.unshift({ name, type, done: false, added: new Date().toLocaleDateString('ar-EG') });
+  setData(d);
+  document.getElementById('watch-name').value = '';
+  renderWatchlist();
+  toast('تمت الإضافة ✓');
+}
+function renderWatchlist() {
+  const items = getData().watchlist || [];
+  const el = document.getElementById('watchlist');
+  if (!items.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:0.5rem 0;">الـ watchlist فاضية لحد دلوقتي</div>'; return; }
+  let watchHtml = '';
+  items.forEach((item, i) => {
+    const typeStyle = item.type === 'film' ? 'background:var(--clay-bg);color:var(--clay);' : 'background:var(--navy-bg);color:var(--navy);';
+    const typeLabel = item.type === 'film' ? '🎬 فيلم' : '📺 مسلسل';
+    watchHtml += '<div class="watch-item" style="' + (item.done ? 'opacity:0.5;' : '') + '">';
+    watchHtml += '<input type="checkbox" ' + (item.done ? 'checked' : '') + ' data-watch="' + i + '" style="flex-shrink:0;width:16px;height:16px;cursor:pointer;">';
+    watchHtml += '<div class="watch-name">' + item.name + '</div>';
+    watchHtml += '<span class="watch-type" style="' + typeStyle + '">' + typeLabel + '</span>';
+    watchHtml += '<button class="btn btn-danger btn-sm" data-remove-watch="' + i + '">✕</button>';
+    watchHtml += '</div>';
+  });
+  el.innerHTML = watchHtml;
+  el.onchange = function(e) { if (e.target.dataset.watch !== undefined) toggleWatchItem(parseInt(e.target.dataset.watch), e.target); };
+  el.onclick = function(e) { const b = e.target.closest('button'); if (b && b.dataset.removeWatch !== undefined) removeWatchItem(parseInt(b.dataset.removeWatch)); };
+}
+function toggleWatchItem(i, el) {
+  const d = getData(); d.watchlist[i].done = el.checked; setData(d);
+  addXP(el.checked ? 3 : -3, 'محتوى');
+  renderWatchlist();
+}
+function removeWatchItem(i) {
+  const d = getData(); d.watchlist.splice(i,1); setData(d); renderWatchlist();
+}
+
+function addYTChannel() {
+  const name = document.getElementById('yt-name').value.trim();
+  const url  = document.getElementById('yt-url').value.trim();
+  if (!name) { toast('اكتب اسم القناة!'); return; }
+  const d = getData(); if (!d.ytChannels) d.ytChannels = [];
+  d.ytChannels.push({ name, url });
+  setData(d);
+  document.getElementById('yt-name').value = '';
+  document.getElementById('yt-url').value = '';
+  renderYTChannels();
+  toast('تمت إضافة القناة ✓');
+}
+function renderYTChannels() {
+  const chs = getData().ytChannels || [];
+  const el = document.getElementById('yt-channels-list');
+  if (!chs.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;">ما فيش قنوات مضافة بعد</div>'; return; }
+  let ytHtml = '';
+  chs.forEach((c, i) => {
+    ytHtml += '<div class="watch-item">';
+    ytHtml += '<span style="font-size:16px;">▶</span>';
+    ytHtml += '<div style="flex:1;font-size:13px;font-weight:500;">' + c.name + '</div>';
+    if (c.url) ytHtml += '<a href="' + c.url + '" target="_blank" style="font-size:12px;color:var(--navy);text-decoration:none;">فتح</a>';
+    ytHtml += '<button class="btn btn-danger btn-sm" data-remove-yt="' + i + '">✕</button>';
+    ytHtml += '</div>';
+  });
+  el.innerHTML = ytHtml;
+  el.onclick = function(e) { const b = e.target.closest('button'); if (b && b.dataset.removeYt !== undefined) removeYTChannel(parseInt(b.dataset.removeYt)); };
+}
+function removeYTChannel(i) {
+  const d = getData(); d.ytChannels.splice(i,1); setData(d); renderYTChannels();
+}
+
+function addOuting() {
+  const name = document.getElementById('outing-name').value.trim();
+  const date = document.getElementById('outing-date').value.trim() || new Date().toLocaleDateString('ar-EG');
+  if (!name) { toast('اكتب التفاصيل!'); return; }
+  const d = getData(); if (!d.outings) d.outings = [];
+  d.outings.unshift({ name, date });
+  setData(d);
+  document.getElementById('outing-name').value = '';
+  document.getElementById('outing-date').value = '';
+  renderOutings();
+  toast('تمت الإضافة ✓');
+}
+function renderOutings() {
+  const items = getData().outings || [];
+  const el = document.getElementById('outings-list');
+  if (!items.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:0.5rem 0;">لا توجد خروجات مسجلة</div>'; return; }
+  let outHtml = '';
+  items.forEach((o, i) => {
+    outHtml += '<div class="watch-item">';
+    outHtml += '<span style="font-size:15px;">🚶</span>';
+    outHtml += '<div style="flex:1;font-size:13px;">' + o.name + '</div>';
+    outHtml += '<div style="font-size:11px;color:var(--ink3);">' + o.date + '</div>';
+    outHtml += '<button class="btn btn-danger btn-sm" data-remove-out="' + i + '">✕</button>';
+    outHtml += '</div>';
+  });
+  el.innerHTML = outHtml;
+  el.onclick = function(e) { const b = e.target.closest('button'); if (b && b.dataset.removeOut !== undefined) removeOuting(parseInt(b.dataset.removeOut)); };
+}
+function removeOuting(i) {
+  const d = getData(); d.outings.splice(i,1); setData(d); renderOutings();
+}
+
+/* ============================================================
+   ENGLISH
+   ============================================================ */
+function renderEnglish() {
+  const keys = ['eng-listen','eng-words','eng-passive','eng-film','eng-review','eng-write'];
+  loadAllChecks(keys);
+  const done = keys.filter(k => getTodayField('check_'+k, false)).length;
+  document.getElementById('eng-done').textContent = done + '/6';
+  const d = getData();
+  document.getElementById('eng-streak').textContent = d.streak || 0;
+  // Try to get English Journey word count if stored
+  try {
+    const ej = JSON.parse(localStorage.getItem('ej_data') || '{}');
+    document.getElementById('eng-words-total').textContent = (ej.words||[]).length;
+  } catch { document.getElementById('eng-words-total').textContent = '—'; }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+
+/* ============================================================
+   WORK PAGE
+   ============================================================ */
+function renderWork() {
+  renderProjects();
+  renderClients();
+  renderWorkTasks();
+  renderFinances();
+  renderTools();
+  populateWorkSelects();
+}
+
+function populateWorkSelects() {
+  const clients = getData().clients || [];
+  const projects = getData().projects || [];
+  // client select in project form
+  const cs = document.getElementById('proj-client');
+  if (cs) cs.innerHTML = '<option value="">العميل (اختياري)</option>' + clients.map(c => '<option value="' + c.name + '">' + c.name + '</option>').join('');
+  // project select in task form
+  const ps = document.getElementById('task-proj');
+  if (ps) ps.innerHTML = '<option value="">مشروع (اختياري)</option>' + projects.map(p => '<option value="' + p.name + '">' + p.name + '</option>').join('');
+}
+
+// --- PROJECTS ---
+function addProject() {
+  const name = document.getElementById('proj-name').value.trim();
+  const type = document.getElementById('proj-type').value;
+  const client = document.getElementById('proj-client').value;
+  if (!name) { toast('اكتب اسم المشروع!'); return; }
+  const d = getData();
+  if (!d.projects) d.projects = [];
+  d.projects.unshift({ name, type, client, status: 'active', created: new Date().toLocaleDateString('ar-EG') });
+  setData(d);
+  document.getElementById('proj-name').value = '';
+  renderProjects();
+  populateWorkSelects();
+  toast('تمت إضافة المشروع ✓');
+  addXP(5, 'مشروع جديد 💼');
+}
+
+function renderProjects() {
+  const projects = getData().projects || [];
+  const el = document.getElementById('projects-list');
+  if (!projects.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:0.5rem 0;">لا توجد مشاريع نشطة</div>'; return; }
+  const typeIcon = { design: '🎨', edit: '🎬', manage: '📱', other: '📌' };
+  const typeLabel = { design: 'جرافيك', edit: 'مونتاج', manage: 'إدارة صفحة', other: 'أخرى' };
+  let html = '';
+  projects.forEach((p, i) => {
+    html += '<div class="exercise-row" style="margin-bottom:8px;border-radius:var(--rad);">';
+    html += '<span style="font-size:16px;">' + (typeIcon[p.type] || '📌') + '</span>';
+    html += '<div style="flex:1;">';
+    html += '<div style="font-size:14px;font-weight:700;">' + p.name + '</div>';
+    html += '<div style="font-size:11px;color:var(--ink3);">' + typeLabel[p.type] + (p.client ? ' • ' + p.client : '') + ' • ' + p.created + '</div>';
+    html += '</div>';
+    const statusColors = { active: 'var(--sage)', done: 'var(--ink3)', hold: 'var(--gold)' };
+    const statusLabels = { active: 'نشط', done: 'منتهي', hold: 'معلق' };
+    html += '<select data-proj-status="' + i + '" style="width:90px;font-size:12px;padding:4px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:' + (statusColors[p.status]||'var(--ink)') + ';">';
+    ['active','done','hold'].forEach(s => {
+      html += '<option value="' + s + '" ' + (p.status===s?'selected':'') + '>' + statusLabels[s] + '</option>';
+    });
+    html += '</select>';
+    html += '<button class="btn btn-danger btn-sm" data-del-proj="' + i + '">✕</button>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+  el.onchange = function(e) {
+    if (e.target.dataset.projStatus !== undefined) {
+      const d = getData(); d.projects[parseInt(e.target.dataset.projStatus)].status = e.target.value; setData(d); renderProjects();
+    }
+  };
+  el.onclick = function(e) {
+    const b = e.target.closest('button');
+    if (b && b.dataset.delProj !== undefined) {
+      const d = getData(); d.projects.splice(parseInt(b.dataset.delProj),1); setData(d); renderProjects(); populateWorkSelects();
+    }
+  };
+}
+
+// --- CLIENTS ---
+function addClient() {
+  const name = document.getElementById('client-name').value.trim();
+  const contact = document.getElementById('client-contact').value.trim();
+  if (!name) { toast('اكتب اسم العميل!'); return; }
+  const d = getData();
+  if (!d.clients) d.clients = [];
+  d.clients.unshift({ name, contact, added: new Date().toLocaleDateString('ar-EG') });
+  setData(d);
+  document.getElementById('client-name').value = '';
+  document.getElementById('client-contact').value = '';
+  renderClients();
+  populateWorkSelects();
+  toast('تمت إضافة العميل ✓');
+}
+
+function renderClients() {
+  const clients = getData().clients || [];
+  const el = document.getElementById('clients-list');
+  if (!clients.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:0.5rem 0;">لا يوجد عملاء مضافون</div>'; return; }
+  let html = '';
+  clients.forEach((cl, i) => {
+    html += '<div class="exercise-row">';
+    html += '<span style="font-size:16px;">👤</span>';
+    html += '<div style="flex:1;"><div style="font-size:14px;font-weight:700;">' + cl.name + '</div>';
+    if (cl.contact) html += '<div style="font-size:12px;color:var(--ink3);">' + cl.contact + '</div>';
+    html += '</div>';
+    html += '<button class="btn btn-danger btn-sm" data-del-client="' + i + '">✕</button>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+  el.onclick = function(e) {
+    const b = e.target.closest('button');
+    if (b && b.dataset.delClient !== undefined) {
+      const d = getData(); d.clients.splice(parseInt(b.dataset.delClient),1); setData(d); renderClients(); populateWorkSelects();
+    }
+  };
+}
+
+// --- WORK TASKS ---
+function addWorkTask() {
+  const name = document.getElementById('task-name').value.trim();
+  const proj = document.getElementById('task-proj').value;
+  const priority = document.getElementById('task-priority').value;
+  if (!name) { toast('اكتب المهمة!'); return; }
+  const d = getTodayData();
+  if (!d.days[TODAY].work_tasks) d.days[TODAY].work_tasks = [];
+  d.days[TODAY].work_tasks.unshift({ name, proj, priority, done: false });
+  setData(d);
+  document.getElementById('task-name').value = '';
+  renderWorkTasks();
+  toast('تمت إضافة المهمة ✓');
+}
+
+function renderWorkTasks() {
+  const tasks = getTodayField('work_tasks', []);
+  const el = document.getElementById('work-tasks-list');
+  const priColors = { high: 'var(--clay)', med: 'var(--gold)', low: 'var(--sage)' };
+  const priIcons  = { high: '🔴', med: '🟡', low: '🟢' };
+  if (!tasks.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:0.5rem 0;">مافيش مهام اليوم</div>'; return; }
+  let html = '';
+  tasks.forEach((t, i) => {
+    html += '<div class="exercise-row" style="' + (t.done ? 'opacity:0.45;' : '') + '">';
+    html += '<input type="checkbox" ' + (t.done ? 'checked' : '') + ' data-wt="' + i + '" style="width:16px;height:16px;cursor:pointer;flex-shrink:0;">';
+    html += '<div style="flex:1;">';
+    html += '<div style="font-size:14px;' + (t.done ? 'text-decoration:line-through;color:var(--ink3);' : '') + '">' + t.name + '</div>';
+    if (t.proj) html += '<div style="font-size:11px;color:var(--ink3);">' + t.proj + '</div>';
+    html += '</div>';
+    html += '<span style="font-size:13px;">' + (priIcons[t.priority]||'') + '</span>';
+    html += '<button class="btn btn-danger btn-sm" data-del-wt="' + i + '">✕</button>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+  el.onchange = function(e) {
+    if (e.target.dataset.wt !== undefined) {
+      const d = getTodayData();
+      const wtIdx = parseInt(e.target.dataset.wt);
+      d.days[TODAY].work_tasks[wtIdx].done = e.target.checked;
+      setData(d);
+      addXP(e.target.checked ? 8 : -8, 'مهمة شغل');
+      renderWorkTasks();
+    }
+  };
+  el.onclick = function(e) {
+    const b = e.target.closest('button');
+    if (b && b.dataset.delWt !== undefined) {
+      const d = getTodayData();
+      d.days[TODAY].work_tasks.splice(parseInt(b.dataset.delWt),1);
+      setData(d); renderWorkTasks();
+    }
+  };
+}
+
+// --- FINANCES ---
+function addFinance() {
+  const desc = document.getElementById('finance-desc').value.trim();
+  const amount = parseFloat(document.getElementById('finance-amount').value) || 0;
+  const type = document.getElementById('finance-type').value;
+  if (!desc || !amount) { toast('أدخل الوصف والمبلغ!'); return; }
+  const d = getData();
+  if (!d.finances) d.finances = [];
+  d.finances.unshift({ desc, amount, type, date: new Date().toLocaleDateString('ar-EG') });
+  setData(d);
+  document.getElementById('finance-desc').value = '';
+  document.getElementById('finance-amount').value = '';
+  renderFinances();
+  toast('تم التسجيل ✓');
+}
+
+function renderFinances() {
+  const items = getData().finances || [];
+  const el = document.getElementById('finance-list');
+  if (!items.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:0.5rem 0;">لا توجد معاملات مالية</div>'; }
+  else {
+    let html = '';
+    items.forEach((f, i) => {
+      html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">';
+      html += '<span style="font-size:14px;">' + (f.type==='in'?'💚':'🔴') + '</span>';
+      html += '<div style="flex:1;font-size:13px;">' + f.desc + '<div style="font-size:11px;color:var(--ink3);">' + f.date + '</div></div>';
+      html += '<span style="font-family:var(--mono);font-size:13px;color:' + (f.type==='in'?'var(--sage)':'var(--clay)') + ';">' + (f.type==='in'?'+':'-') + f.amount + ' ج.م</span>';
+      html += '<button class="btn btn-danger btn-sm" data-del-fin="' + i + '">✕</button>';
+      html += '</div>';
+    });
+    el.innerHTML = html;
+    el.onclick = function(e) {
+      const b = e.target.closest('button');
+      if (b && b.dataset.delFin !== undefined) {
+        const d = getData(); d.finances.splice(parseInt(b.dataset.delFin),1); setData(d); renderFinances();
+      }
+    };
+  }
+  // Total
+  const total = items.reduce((s, f) => f.type==='in' ? s+f.amount : s-f.amount, 0);
+  const tel = document.getElementById('finance-total');
+  if (tel) { tel.textContent = total.toFixed(0) + ' ج.م'; tel.style.color = total >= 0 ? 'var(--sage)' : 'var(--clay)'; }
+}
+
+// --- TOOLS ---
+function addTool() {
+  const name = document.getElementById('tool-name').value.trim();
+  const url  = document.getElementById('tool-url').value.trim();
+  if (!name) { toast('اكتب اسم الأداة!'); return; }
+  const d = getData();
+  if (!d.tools) d.tools = [];
+  d.tools.push({ name, url });
+  setData(d);
+  document.getElementById('tool-name').value = '';
+  document.getElementById('tool-url').value = '';
+  renderTools();
+  toast('تمت الإضافة ✓');
+}
+
+function renderTools() {
+  const tools = getData().tools || [];
+  const el = document.getElementById('tools-list');
+  if (!tools.length) { el.innerHTML = '<div style="color:var(--ink3);font-size:13px;">لا توجد أدوات مضافة</div>'; return; }
+  let html = '';
+  tools.forEach((t, i) => {
+    html += '<div class="exercise-row">';
+    html += '<span style="font-size:15px;">🔗</span>';
+    html += '<div style="flex:1;font-size:13px;font-weight:500;">' + t.name + '</div>';
+    if (t.url) html += '<a href="' + t.url + '" target="_blank" style="font-size:12px;color:var(--navy);text-decoration:none;padding:3px 8px;border:1px solid var(--navy-bdr);border-radius:6px;">فتح</a>';
+    html += '<button class="btn btn-danger btn-sm" data-del-tool="' + i + '">✕</button>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+  el.onclick = function(e) {
+    const b = e.target.closest('button');
+    if (b && b.dataset.delTool !== undefined) {
+      const d = getData(); d.tools.splice(parseInt(b.dataset.delTool),1); setData(d); renderTools();
+    }
+  };
+}
+
+/* ============================================================
+   CHANNELS PAGE
+   ============================================================ */
+let activeChannel = 1;
+
+function selectChannel(n) {
+  activeChannel = n;
+  document.getElementById('ch-btn-1').style.opacity = n===1 ? '1' : '0.5';
+  document.getElementById('ch-btn-2').style.opacity = n===2 ? '1' : '0.5';
+  renderChannels();
+}
+
+function renderChannels() {
+  const d = getData();
+  const key = 'channel' + activeChannel;
+  const ch = d[key] || { name: '', platform: 'youtube', niche: '', goal_subs: '', content_ideas: [], schedule: [], analytics: { subs: 0, views: 0, videos: 0 } };
+  const color = activeChannel === 1 ? 'navy' : 'plum';
+
+  let html = '';
+
+  // Channel info card
+  html += '<div class="card" style="border-color:var(--' + color + '-bdr);">';
+  html += '<div class="card-title"><span class="dot" style="background:var(--' + color + ')"></span>معلومات القناة ' + (activeChannel===1?'الأولى':'الثانية') + '</div>';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">';
+  html += '<input type="text" id="ch-name" placeholder="اسم القناة..." value="' + (ch.name||'') + '">';
+  html += '<select id="ch-platform">';
+  ['youtube','instagram','tiktok','facebook','other'].forEach(p => {
+    const labels = {youtube:'يوتيوب',instagram:'انستجرام',tiktok:'تيك توك',facebook:'فيسبوك',other:'أخرى'};
+    html += '<option value="' + p + '" ' + (ch.platform===p?'selected':'') + '>' + labels[p] + '</option>';
+  });
+  html += '</select>';
+  html += '<input type="text" id="ch-niche" placeholder="تخصص القناة..." value="' + (ch.niche||'') + '">';
+  html += '<input type="text" id="ch-goal" placeholder="هدف المشتركين..." value="' + (ch.goal_subs||'') + '">';
+  html += '</div>';
+  html += '</div>';
+  html += '<button class="btn btn-primary btn-sm" onclick="saveChInfo()" style="width:100%;margin-top:8px;">✓ حفظ بيانات القناة</button>';
+  html += '</div>';
+  // Analytics
+  const an = ch.analytics || { subs: 0, views: 0, videos: 0 };
+  html += '<div class="card">';
+  html += '<div class="card-title"><span class="dot" style="background:var(--gold)"></span>إحصائيات</div>';
+  html += '<div class="grid-3" style="margin-bottom:10px;">';
+  html += '<div class="stat-mini"><div class="stat-num" style="color:var(--' + color + ');" id="ch-stat-subs">' + an.subs + '</div><div class="stat-lbl">مشترك</div></div>';
+  html += '<div class="stat-mini"><div class="stat-num" style="color:var(--gold);" id="ch-stat-views">' + an.views + '</div><div class="stat-lbl">مشاهدة</div></div>';
+  html += '<div class="stat-mini"><div class="stat-num" style="color:var(--sage);" id="ch-stat-videos">' + an.videos + '</div><div class="stat-lbl">فيديو</div></div>';
+  html += '</div>';
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;">';
+  html += '<input type="number" id="an-subs" placeholder="مشتركين" value="' + an.subs + '" style="flex:1;min-width:80px;">';
+  html += '<input type="number" id="an-views" placeholder="مشاهدات" value="' + an.views + '" style="flex:1;min-width:80px;">';
+  html += '<input type="number" id="an-videos" placeholder="فيديوهات" value="' + an.videos + '" style="flex:1;min-width:80px;">';
+  html += '<button class="btn btn-primary btn-sm" onclick="saveAnalytics()">✓ حفظ</button>';
+  html += '</div>';
+  html += '</div>';
+
+  // Content ideas
+  const ideas = ch.content_ideas || [];
+  html += '<div class="card">';
+  html += '<div class="card-title"><span class="dot" style="background:var(--sage)"></span>أفكار المحتوى</div>';
+  html += '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">';
+  html += '<input type="text" id="idea-title" placeholder="عنوان الفيديو / الفكرة..." style="flex:2;min-width:140px;">';
+  html += '<select id="idea-status" style="width:110px;"><option value="idea">💡 فكرة</option><option value="script">📝 سكريبت</option><option value="filming">🎥 تصوير</option><option value="editing">✂️ مونتاج</option><option value="done">✅ نُشر</option></select>';
+  html += '<button class="btn btn-primary btn-sm" onclick="addContentIdea()">+ أضف</button>';
+  html += '</div>';
+  html += '<div id="content-ideas-list" class="scroll-list" style="max-height:280px;">';
+
+  if (!ideas.length) {
+    html += '<div style="color:var(--ink3);font-size:13px;padding:0.5rem 0;">لا توجد أفكار بعد</div>';
+  } else {
+    const statusIcons  = { idea:'💡', script:'📝', filming:'🎥', editing:'✂️', done:'✅' };
+    const statusColors = { idea:'var(--gold)', script:'var(--navy)', filming:'var(--plum)', editing:'var(--teal)', done:'var(--sage)' };
+    ideas.forEach((idea, i) => {
+      html += '<div class="exercise-row">';
+      html += '<span style="font-size:15px;">' + (statusIcons[idea.status]||'💡') + '</span>';
+      html += '<div style="flex:1;"><div style="font-size:13px;font-weight:600;">' + idea.title + '</div>';
+      if (idea.note) html += '<div style="font-size:11px;color:var(--ink3);">' + idea.note + '</div>';
+      html += '</div>';
+      html += '<select data-idea-status="' + i + '" style="width:100px;font-size:12px;padding:4px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:' + (statusColors[idea.status]||'var(--ink)') + ';">';
+      ['idea','script','filming','editing','done'].forEach(s => {
+        const sl = {idea:'فكرة',script:'سكريبت',filming:'تصوير',editing:'مونتاج',done:'نُشر'};
+        html += '<option value="' + s + '" ' + (idea.status===s?'selected':'') + '>' + sl[s] + '</option>';
+      });
+      html += '</select>';
+      html += '<button class="btn btn-danger btn-sm" data-del-idea="' + i + '">✕</button>';
+      html += '</div>';
+    });
+  }
+  html += '</div>';
+  html += '<div style="margin-top:10px;font-size:12px;">';
+  html += '<textarea id="idea-note" placeholder="ملاحظة إضافية... (اختياري)" style="height:40px;font-size:12px;"></textarea>';
+  html += '</div>';
+  html += '</div>';
+
+  // Schedule / upload plan
+  const schedule = ch.schedule || [];
+  html += '<div class="card">';
+  html += '<div class="card-title"><span class="dot" style="background:var(--teal)"></span>جدول النشر</div>';
+  html += '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">';
+  html += '<input type="text" id="sched-title" placeholder="عنوان الفيديو..." style="flex:2;min-width:120px;">';
+  html += '<input type="text" id="sched-date" placeholder="تاريخ النشر..." style="flex:1;min-width:100px;">';
+  html += '<button class="btn btn-primary btn-sm" onclick="addScheduleItem()">+ أضف</button>';
+  html += '</div>';
+  html += '<div id="schedule-list">';
+  if (!schedule.length) {
+    html += '<div style="color:var(--ink3);font-size:13px;">لا يوجد محتوى مجدول</div>';
+  } else {
+    schedule.forEach((s, i) => {
+      html += '<div class="exercise-row">';
+      html += '<span style="font-size:14px;">📅</span>';
+      html += '<div style="flex:1;font-size:13px;">' + s.title + '</div>';
+      html += '<div style="font-size:12px;color:var(--teal);font-family:var(--mono);">' + s.date + '</div>';
+      html += '<button class="btn btn-danger btn-sm" data-del-sched="' + i + '">✕</button>';
+      html += '</div>';
+    });
+  }
+  html += '</div>';
+  html += '</div>';
+
+  document.getElementById('channel-panel').innerHTML = html;
+
+  // Attach events for ideas and schedule
+  const ideasEl = document.getElementById('content-ideas-list');
+  if (ideasEl) {
+    ideasEl.onchange = function(e) {
+      if (e.target.dataset.ideaStatus !== undefined) {
+        const d = getData(); const key2 = 'channel'+activeChannel;
+        if (!d[key2]) d[key2] = {};
+        if (!d[key2].content_ideas) d[key2].content_ideas = [];
+        d[key2].content_ideas[parseInt(e.target.dataset.ideaStatus)].status = e.target.value;
+        setData(d); renderChannels();
+      }
+    };
+    ideasEl.onclick = function(e) {
+      const b = e.target.closest('button');
+      if (b && b.dataset.delIdea !== undefined) {
+        const d = getData(); d['channel'+activeChannel].content_ideas.splice(parseInt(b.dataset.delIdea),1); setData(d); renderChannels();
+      }
+    };
+  }
+  const schedEl = document.getElementById('schedule-list');
+  if (schedEl) {
+    schedEl.onclick = function(e) {
+      const b = e.target.closest('button');
+      if (b && b.dataset.delSched !== undefined) {
+        const d = getData(); d['channel'+activeChannel].schedule.splice(parseInt(b.dataset.delSched),1); setData(d); renderChannels();
+      }
+    };
+  }
+}
+
+function saveChInfo() {
+  const name     = document.getElementById('ch-name').value;
+  const platform = document.getElementById('ch-platform').value;
+  const niche    = document.getElementById('ch-niche').value;
+  const goal_subs= document.getElementById('ch-goal').value;
+  const d = getData(); const key = 'channel'+activeChannel;
+  if (!d[key]) d[key] = {};
+  Object.assign(d[key], { name, platform, niche, goal_subs });
+  setData(d);
+  toast('تم حفظ بيانات القناة ✓');
+}
+
+function saveChField(field, value) {
+  const d = getData(); const key = 'channel'+activeChannel;
+  if (!d[key]) d[key] = {};
+  d[key][field] = value; setData(d);
+}
+
+function saveAnalytics() {
+  const subs   = parseInt(document.getElementById('an-subs').value)   || 0;
+  const views  = parseInt(document.getElementById('an-views').value)  || 0;
+  const videos = parseInt(document.getElementById('an-videos').value) || 0;
+  const d = getData(); const key = 'channel'+activeChannel;
+  if (!d[key]) d[key] = {};
+  d[key].analytics = { subs, views, videos }; setData(d);
+  document.getElementById('ch-stat-subs').textContent  = subs;
+  document.getElementById('ch-stat-views').textContent = views;
+  document.getElementById('ch-stat-videos').textContent = videos;
+  toast('تم حفظ الإحصائيات ✓');
+}
+
+function addContentIdea() {
+  const title = document.getElementById('idea-title').value.trim();
+  const status = document.getElementById('idea-status').value;
+  const note = document.getElementById('idea-note').value.trim();
+  if (!title) { toast('اكتب عنوان الفكرة!'); return; }
+  const d = getData(); const key = 'channel'+activeChannel;
+  if (!d[key]) d[key] = {};
+  if (!d[key].content_ideas) d[key].content_ideas = [];
+  d[key].content_ideas.unshift({ title, status, note });
+  setData(d);
+  document.getElementById('idea-title').value = '';
+  document.getElementById('idea-note').value = '';
+  renderChannels();
+  toast('تمت إضافة الفكرة ✓');
+  addXP(3, 'فكرة محتوى 💡');
+}
+
+function addScheduleItem() {
+  const title = document.getElementById('sched-title').value.trim();
+  const date  = document.getElementById('sched-date').value.trim();
+  if (!title) { toast('اكتب عنوان الفيديو!'); return; }
+  const d = getData(); const key = 'channel'+activeChannel;
+  if (!d[key]) d[key] = {};
+  if (!d[key].schedule) d[key].schedule = [];
+  d[key].schedule.push({ title, date: date || '—' });
+  setData(d);
+  document.getElementById('sched-title').value = '';
+  document.getElementById('sched-date').value = '';
+  renderChannels();
+  toast('تمت الإضافة ✓');
+}
+
+
+/* ============================================================
+   RECURRING DAILY TASKS
+   Tasks defined once, reset every day automatically
+   ============================================================ */
+
+function toggleAddRecurring() {
+  const f = document.getElementById('add-recurring-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function addRecurringTask() {
+  const name = document.getElementById('recurring-name').value.trim();
+  const icon = document.getElementById('recurring-icon').value;
+  if (!name) { toast('اكتب اسم المهمة!'); return; }
+  const d = getData();
+  if (!d.recurringTasks) d.recurringTasks = [];
+  d.recurringTasks.push({ name, icon, id: Date.now() });
+  setData(d);
+  document.getElementById('recurring-name').value = '';
+  document.getElementById('add-recurring-form').style.display = 'none';
+  renderRecurringTasks();
+  toast('تمت الإضافة ✓ — هتظهر كل يوم');
+}
+
+function renderRecurringTasks() {
+  const tasks = getData().recurringTasks || [];
+  const el = document.getElementById('recurring-tasks-list');
+  if (!el) return;
+  if (!tasks.length) {
+    el.innerHTML = '<div style="font-size:13px;color:var(--ink3);padding:4px 0;">أضف مهامك اليومية الثابتة هنا — بترجع تلقائياً كل يوم</div>';
+    return;
+  }
+  let html = '';
+  tasks.forEach((t, i) => {
+    const doneKey = 'recurring_' + t.id;
+    const done = getTodayField(doneKey, false);
+    html += '<div class="check-row" data-rtask="' + i + '" data-key="' + doneKey + '">';
+    html += '<div class="check-box ' + (done ? 'done' : '') + '">' + (done ? '✓' : '') + '</div>';
+    html += '<span style="font-size:15px;flex-shrink:0;">' + t.icon + '</span>';
+    html += '<div class="check-label ' + (done ? 'done-text' : '') + '" style="flex:1;">' + t.name + '</div>';
+    html += '<button class="btn btn-danger btn-sm" style="font-size:10px;padding:3px 7px;" data-del-rt="' + i + '">✕</button>';
+    html += '</div>';
+  });
+  el.innerHTML = html;
+
+  el.onclick = function(e) {
+    // Delete button
+    const delBtn = e.target.closest('[data-del-rt]');
+    if (delBtn) {
+      const d = getData();
+      d.recurringTasks.splice(parseInt(delBtn.dataset.delRt), 1);
+      setData(d);
+      renderRecurringTasks();
+      return;
+    }
+    // Toggle check
+    const row = e.target.closest('[data-rtask]');
+    if (row && !e.target.closest('button')) {
+      const key = row.dataset.key;
+      const current = getTodayField(key, false);
+      saveTodayField(key, !current);
+      addXP(current ? -6 : 6, 'مهمة يومية');
+      renderRecurringTasks();
+      updateHomeSummaries();
+    }
+  };
+}
+
+function init() {
+  // Fix all check boxes rendering correctly
+  document.querySelectorAll('[id^="cb-"]').forEach(cb => {
+    const key = cb.id.replace('cb-','');
+    renderCheck(key, getTodayField('check_'+key, false));
+  });
+  updateXPBar();
+  document.getElementById('nav-streak').textContent = getData().streak || 0;
+  renderHome();
+}
+
+init();
+</script>
+
+
+<!-- ============================= WORK ============================= -->
+<div class="page" id="page-work">
+  <div class="pg-title">شغلي 💼</div>
+
+  <!-- ACTIVE PROJECTS -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--orange)"></span>المشاريع النشطة</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" id="proj-name" placeholder="اسم المشروع..." style="flex:1;min-width:120px;">
+      <select id="proj-type" style="width:130px;">
+        <option value="design">🎨 جرافيك</option>
+        <option value="edit">🎬 مونتاج</option>
+        <option value="manage">📱 إدارة صفحة</option>
+        <option value="other">📌 أخرى</option>
+      </select>
+      <select id="proj-client" style="width:120px;">
+        <option value="">العميل (اختياري)</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="addProject()">+ أضف</button>
+    </div>
+    <div id="projects-list"></div>
+  </div>
+
+  <!-- CLIENTS -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--navy)"></span>العملاء</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" id="client-name" placeholder="اسم العميل أو الشركة..." style="flex:1;">
+      <input type="text" id="client-contact" placeholder="واتساب / إيميل..." style="flex:1;min-width:120px;">
+      <button class="btn btn-primary btn-sm" onclick="addClient()">+ أضف</button>
+    </div>
+    <div id="clients-list"></div>
+  </div>
+
+  <!-- TASKS TODAY -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--sage)"></span>مهام اليوم</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <input type="text" id="task-name" placeholder="المهمة..." style="flex:1;">
+      <select id="task-proj" style="width:140px;"><option value="">مشروع (اختياري)</option></select>
+      <select id="task-priority" style="width:100px;">
+        <option value="high">🔴 عاجل</option>
+        <option value="med">🟡 متوسط</option>
+        <option value="low">🟢 عادي</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="addWorkTask()">+ أضف</button>
+    </div>
+    <div id="work-tasks-list"></div>
+  </div>
+
+  <!-- FINANCES -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--gold)"></span>المالية</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" id="finance-desc" placeholder="وصف (مثلاً: تصميم لوجو لعميل X)" style="flex:2;min-width:140px;">
+      <input type="number" id="finance-amount" placeholder="المبلغ (ج.م)" style="flex:1;min-width:100px;">
+      <select id="finance-type" style="width:100px;">
+        <option value="in">💚 دخل</option>
+        <option value="out">🔴 مصروف</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="addFinance()">+ أضف</button>
+    </div>
+    <div id="finance-list" class="scroll-list" style="max-height:200px;"></div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;">
+      <span>الصافي:</span>
+      <span id="finance-total" style="font-family:var(--mono);color:var(--sage);">0 ج.م</span>
+    </div>
+  </div>
+
+  <!-- TOOLS & ASSETS -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--plum)"></span>أدوات وروابط مهمة</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <input type="text" id="tool-name" placeholder="اسم الأداة..." style="flex:1;">
+      <input type="text" id="tool-url" placeholder="الرابط..." style="flex:2;min-width:120px;">
+      <button class="btn btn-primary btn-sm" onclick="addTool()">+ أضف</button>
+    </div>
+    <div id="tools-list"></div>
+  </div>
+</div>
+
+<!-- ============================= CHANNELS ============================= -->
+<div class="page" id="page-channels">
+  <div class="pg-title">قنواتي 📺</div>
+
+  <!-- CHANNEL SELECTOR -->
+  <div style="display:flex;gap:8px;margin-bottom:1.2rem;flex-wrap:wrap;">
+    <button class="btn" id="ch-btn-1" onclick="selectChannel(1)" style="flex:1;background:var(--surface2);border:1px solid var(--navy-bdr);color:var(--navy);">📺 القناة الأولى</button>
+    <button class="btn" id="ch-btn-2" onclick="selectChannel(2)" style="flex:1;background:var(--surface2);border:1px solid var(--plum-bdr);color:var(--plum);">📺 القناة الثانية</button>
+  </div>
+
+  <!-- CHANNEL INFO (shared, switches per channel) -->
+  <div id="channel-panel"></div>
+</div>
+
+</body>
+</html>
